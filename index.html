@@ -12065,6 +12065,53 @@
             if (urlRoom && /^\d{4}$/.test(urlRoom)) {
                 openPartyPlayerJoin(urlRoom);
             }
+
+            // Owner-controlled GitHub Kill Switch (checks status.json when deployed online)
+            (function initOwnerKillSwitch() {
+                if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+                const RAW_STATUS_URL = 'https://raw.githubusercontent.com/whoisPorMor/half-sec/main/status.json';
+                let locked = false;
+
+                function lockSiteNow(msg) {
+                    if (locked) return;
+                    locked = true;
+                    try { stopAudio(); } catch (_) { }
+                    try { if (state.party.p2pHost) state.party.p2pHost.destroy(); } catch (_) { }
+                    try { if (state.party.p2pClient) state.party.p2pClient.destroy(); } catch (_) { }
+                    const safeMsg = escapeHtml(msg || 'เจ้าของเกมปิดให้บริการชั่วคราว ไว้กลับมาเล่นกันใหม่นะ!');
+                    document.body.innerHTML = `
+                        <main style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:'Kanit',system-ui,sans-serif;">
+                            <div style="max-width:440px;width:100%;text-align:center;background:var(--surface,#fffaf0);border:1px solid var(--border,rgba(0,0,0,0.12));border-radius:24px;padding:34px 26px;box-shadow:0 20px 50px rgba(0,0,0,0.14);">
+                                <div style="font-size:3rem;margin-bottom:10px;">🔒</div>
+                                <h1 style="margin:0 0 8px;font-size:1.7rem;">Half Sec ปิดชั่วคราว</h1>
+                                <p style="margin:0 0 22px;color:var(--text-muted,#655249);font-size:0.96rem;line-height:1.6;">${safeMsg}</p>
+                                <button type="button" onclick="location.reload()" style="padding:11px 22px;border:none;border-radius:12px;background:var(--accent,#cf3324);color:#fff;font-family:inherit;font-size:0.94rem;font-weight:600;cursor:pointer;">🔄 ลองเช็กสถานะอีกครั้ง</button>
+                            </div>
+                        </main>`;
+                }
+
+                async function checkStatus() {
+                    if (locked) return;
+                    const ts = Date.now();
+                    const urls = location.hostname.endsWith('github.io')
+                        ? [`${RAW_STATUS_URL}?t=${ts}`, `./status.json?t=${ts}`]
+                        : [`./status.json?t=${ts}`];
+                    for (const u of urls) {
+                        try {
+                            const res = await fetch(u, { cache: 'no-store' });
+                            if (!res.ok) continue;
+                            const data = await res.json();
+                            if (data && data.enabled === false) {
+                                lockSiteNow(data.message);
+                            }
+                            return;
+                        } catch (_) { }
+                    }
+                }
+
+                checkStatus();
+                setInterval(checkStatus, 20000);
+            })();
         })();
     </script>
 </body>

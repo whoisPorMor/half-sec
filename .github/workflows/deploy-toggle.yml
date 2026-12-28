@@ -1,0 +1,95 @@
+name: "🚦 เปิด/ปิดเกม Half Sec (Toggle Game)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      status:
+        description: "เลือกสถานะเกม (open = 🟢 เปิดให้เล่น | close = 🔴 ปิดเกม)"
+        type: choice
+        required: true
+        default: "open"
+        options:
+          - "open"
+          - "close"
+      message:
+        description: "ข้อความตอนปิดเกม (ใส่หรือไม่ใส่ก็ได้)"
+        type: string
+        required: false
+        default: "เจ้าของเกมปิดให้บริการชั่วคราว ไว้กลับมาเล่นกันใหม่นะ!"
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update status.json when toggled by owner
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          INPUT_STATUS: ${{ inputs.status }}
+          INPUT_MESSAGE: ${{ inputs.message }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const enabled = process.env.INPUT_STATUS === "open";
+            const message = (process.env.INPUT_MESSAGE || "เจ้าของเกมปิดให้บริการชั่วคราว ไว้กลับมาเล่นกันใหม่นะ!").trim();
+            fs.writeFileSync("status.json", JSON.stringify({ enabled, message }, null, 2) + "\n", "utf8");
+          '
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet status.json; then
+            git add status.json
+            git commit -m "Toggle Half Sec: ${{ inputs.status }} [skip ci]"
+            git push
+          fi
+
+      - name: Prepare GitHub Pages site artifact
+        run: |
+          mkdir -p _site
+          touch _site/.nojekyll
+          cp status.json _site/status.json
+          node -e '
+            const fs = require("fs");
+            let status = { enabled: true, message: "เจ้าของเกมปิดให้บริการชั่วคราว ไว้กลับมาเล่นกันใหม่นะ!" };
+            try { status = JSON.parse(fs.readFileSync("status.json", "utf8")); } catch (_) {}
+            if (status.enabled === true) {
+              console.log("🟢 Game is OPEN -> deploying real index.html");
+              fs.copyFileSync("index.html", "_site/index.html");
+            } else {
+              console.log("🔴 Game is CLOSED -> deploying closed.html ONLY (game code NOT published)");
+              const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+              const closedHtml = fs.readFileSync("closed.html", "utf8")
+                .replace("__CLOSED_MESSAGE__", esc(status.message || "เจ้าของเกมปิดให้บริการชั่วคราว ไว้กลับมาเล่นกันใหม่นะ!"));
+              fs.writeFileSync("_site/index.html", closedHtml, "utf8");
+            }
+          '
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
