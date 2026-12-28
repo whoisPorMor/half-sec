@@ -4723,7 +4723,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 role="switch" aria-checked="false">
                                 <span class="rule-toggle-info">
                                     <span class="rule-toggle-title">🌍 โหมดเล่นต่างบ้าน</span>
-                                    <span class="rule-toggle-sub">นับถอยหลังแล้วเปิดเสียงพร้อมกันทุกเครื่อง</span>
+                                    <span class="rule-toggle-sub">ข้อใหม่เล่นเอง 1 ครั้ง • ฟังซ้ำ/ขั้นต่อไปกดเล่นเองไม่ซ้อนกัน</span>
                                 </span>
                                 <span class="rule-toggle-pill">ปิด</span>
                             </button>
@@ -4889,7 +4889,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         <div id="pp-audio-unlock-card" class="pp-audio-unlock-card">
                             <div style="font-size:0.85rem; line-height:1.4;">
                                 <strong id="pp-audio-unlock-title">🌍 ห้องนี้เปิดโหมดเล่นต่างบ้าน</strong><br>
-                                <span id="pp-audio-unlock-sub" style="color:var(--text-muted);">แตะปุ่มเพื่อเปิดเสียงให้เล่นพร้อมเพื่อนอัตโนมัติ</span>
+                                <span id="pp-audio-unlock-sub" style="color:var(--text-muted);">แตะเพื่อเปิดเสียงให้เพลงเริ่มอัตโนมัติตอนขึ้นข้อใหม่ (ฟังซ้ำกดเองได้ไม่อั้น)</span>
                             </div>
                             <button type="button" id="pp-audio-unlock-btn" class="btn btn-primary" style="padding:8px 14px; font-size:0.86rem;">🔊 เปิดเสียงพร้อมเล่น</button>
                         </div>
@@ -5539,6 +5539,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     lastWrongKey: '',
                     lastHintKey: '',
                     ppAudioUnlocked: false,
+                    autoPlayedQuestionKey: '',
                     lastSyncPlayId: 0,
                     syncPlayTimer: null,
                     syncCountdownTimer: null,
@@ -8406,12 +8407,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (state.party.role === 'host') {
                     partyHostPost({ action: 'setClipStart', clipStart: state.currentClipStart });
                 }
-                if (state.party.role === 'host' && state.rules.remoteMode) {
-                    scheduleHostSyncedPlayback(1400);
-                } else {
-                    clearSyncCountdownUI(dom.hostSyncCountdown);
-                    playCurrentClip({ isAutoPlay: true });
-                }
+                clearSyncCountdownUI(dom.hostSyncCountdown);
+                playCurrentClip({ isAutoPlay: true });
             }
 
             function updateStageUI() {
@@ -8928,7 +8925,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     partyHostPost({ action: 'setStage', stage: state.currentStage });
                 }
                 if (state.party.role === 'host' && state.rules.remoteMode) {
-                    scheduleHostSyncedPlayback(550);
+                    stopAudio();
                 } else {
                     playCurrentClip();
                 }
@@ -10502,9 +10499,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                             return { ok: true, command: 'voteNext', voted: true, triggered: false, count: voteCount, needed: voteNeeded };
                         }
                         const cmd = body.command === 'toggle' ? 'toggle' : 'replay';
-                        if (cmd === 'replay' && room.status === 'guess' && room.rules && room.rules.remoteMode) {
-                            bumpSyncPlay(550);
-                            broadcast();
+                        if (room.rules && room.rules.remoteMode) {
+                            return { ok: true, command: cmd, localOnly: true };
                         }
                         onHostRemote({ command: cmd, byId: player.id, byName: player.name, ts: Date.now() });
                         return { ok: true, command: cmd };
@@ -10835,7 +10831,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 } catch (_) { }
                 if (dom.ppAudioUnlockCard) dom.ppAudioUnlockCard.classList.add('unlocked');
                 if (dom.ppAudioUnlockTitle) dom.ppAudioUnlockTitle.textContent = '✅ เปิดเสียงพร้อมเล่นต่างบ้านแล้ว!';
-                if (dom.ppAudioUnlockSub) dom.ppAudioUnlockSub.textContent = 'เมื่อเริ่มเกม เพลงจะเล่นพร้อมเพื่อนอัตโนมัติทุกข้อ';
+                if (dom.ppAudioUnlockSub) dom.ppAudioUnlockSub.textContent = 'ขึ้นข้อใหม่เพลงจะเล่นอัตโนมัติ 1 ครั้ง ส่วนขั้นต่อไปหรือฟังซ้ำกดเล่นเองได้เลย';
                 if (dom.ppAudioUnlockBtn) {
                     dom.ppAudioUnlockBtn.textContent = '✓ พร้อมแล้ว';
                     dom.ppAudioUnlockBtn.disabled = true;
@@ -10933,7 +10929,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         dom.guessFeedback.textContent = '';
                         updateStageUI();
                         setVisualPlaybackProgress(0);
-                        if (state.rules.remoteMode) scheduleHostSyncedPlayback(550);
+                        if (state.rules.remoteMode) stopAudio();
                         else playCurrentClip({ isAutoPlay: true });
                         if (dom.partyHostGuessHint) {
                             dom.partyHostGuessHint.textContent = msg.reason === 'timeout'
@@ -10970,12 +10966,13 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         }
                     }
                 } else if ((msg.command === 'replay' || msg.command === 'toggle') && state.screen === 'game' && state.phase === 'guess') {
-                    if (state.rules.remoteMode) scheduleHostSyncedPlayback(550);
-                    else playCurrentClip({ isAutoPlay: true });
+                    if (state.rules.remoteMode) return;
+                    playCurrentClip({ isAutoPlay: true });
                     if (dom.partyHostGuessHint && msg.byName) {
                         dom.partyHostGuessHint.textContent = `🔊 ${msg.byName} กดเล่นเพลงซ้ำ`;
                     }
                 } else if ((msg.command === 'replay' || msg.command === 'toggle') && state.screen === 'game' && state.phase === 'reveal') {
+                    if (state.rules.remoteMode) return;
                     if (msg.command === 'toggle' && state.isAudioPlaying && state.playbackMode === 'full') {
                         stopAudio({ smooth: true });
                     } else {
@@ -11635,6 +11632,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         state.party.playerCatalog = Array.isArray(data.catalog) ? data.catalog : [];
                         state.party.playerCatalogVersion = data.catalogVersion || 1;
                         state.party.snapshot = data.snapshot;
+                        state.party.autoPlayedQuestionKey = '';
+                        state.party.lastSyncPlayId = 0;
 
                         const es = new EventSource(`/api/rooms/${code}/events?role=player&playerId=${encodeURIComponent(data.playerId)}`);
                         es.addEventListener('catalog', (ev) => {
@@ -11710,6 +11709,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         state.party.playerCatalog = Array.isArray(data.catalog) ? data.catalog : [];
                         state.party.playerCatalogVersion = data.catalogVersion || 1;
                         state.party.snapshot = data.snapshot;
+                        state.party.autoPlayedQuestionKey = '';
                         state.party.lastSyncPlayId = 0;
                         setReconnectBanner(false);
                         savePartySession();
@@ -11725,8 +11725,17 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
             function stopPartyPlayerLocalAudio() {
                 stopAudio();
-                if (dom.ppLocalPlayBtn) dom.ppLocalPlayBtn.textContent = '🎧 ฟังเครื่องนี้';
-                if (dom.ppRevealLocalPlayBtn) dom.ppRevealLocalPlayBtn.textContent = '🎧 ฟังเครื่องนี้';
+                const snap = state.party.snapshot;
+                const isRemote = Boolean(snap && snap.rules && snap.rules.remoteMode);
+                const stage = snap ? (STAGES[snap.currentStage] || STAGES[0]) : STAGES[0];
+                if (dom.ppLocalPlayBtn) {
+                    dom.ppLocalPlayBtn.textContent = isRemote
+                        ? `🎧 ฟังเพลง (${stage.label})`
+                        : `🎧 ฟังเครื่องนี้ (${stage.label})`;
+                }
+                if (dom.ppRevealLocalPlayBtn) {
+                    dom.ppRevealLocalPlayBtn.textContent = isRemote ? '🎧 ฟังเพลงเฉลย (30 วิ)' : '🎧 ฟังเครื่องนี้';
+                }
             }
 
             async function sendPartyRemotePlay(command, btnEl) {
@@ -11872,6 +11881,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 state.party.role = 'solo';
                 state.party.roomCode = '';
                 state.party.snapshot = null;
+                state.party.autoPlayedQuestionKey = '';
+                state.party.lastSyncPlayId = 0;
                 showScreen('home');
                 if (notice) alert(notice);
             }
@@ -12262,6 +12273,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 const board = snap.leaderboard || [];
 
                 if (snap.status === 'lobby') {
+                    state.party.autoPlayedQuestionKey = '';
                     stopPartyPlayerLocalAudio();
                     clearSyncCountdownUI(dom.ppSyncCountdown);
                     showPartyPlayerView('lobby');
@@ -12296,12 +12308,13 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const stage = STAGES[snap.currentStage] || STAGES[0];
                     const isCoins = snap.scoringMode === 'coins';
                     const isPot = isCoins && snap.potMode && snap.potMode !== 'off';
+                    const isRemote = Boolean(snap.rules && snap.rules.remoteMode);
                     const specialMult = (snap.currentSpecial === 'double' || snap.currentSpecial === 'speed') ? 2 : 1;
                     updatePotAndTimerUI(snap);
+                    clearSyncCountdownUI(dom.ppSyncCountdown);
                     if (dom.ppListenBadge) {
-                        const isRemote = Boolean(snap.rules && snap.rules.remoteMode);
                         dom.ppListenBadge.textContent = isRemote
-                            ? '🌍 โหมดเล่นต่างบ้าน • เพลงเล่นพร้อมกันทุกเครื่อง!'
+                            ? '🌍 โหมดต่างบ้าน • ข้อแรกเล่นเอง • ฟังซ้ำ/ขั้นต่อไปกดเองได้ไม่อั้น'
                             : (isPot
                                 ? (snap.potMode === 'first' ? '🎰 แจ็คพอตกลาง • ⚡ คนแรกเหมาหมด!' : '🎰 แจ็คพอตกลาง • 👥 ถูกแบ่งกองกลาง!')
                                 : (isCoins
@@ -12311,10 +12324,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                         : '🔊 ฟังเสียงเพลงจากเครื่องกลาง')));
                     }
                     if (dom.ppRemotePlayBtn) {
-                        const isRemote = Boolean(snap.rules && snap.rules.remoteMode);
-                        dom.ppRemotePlayBtn.textContent = isRemote ? '🌍 เล่นพร้อมกันทุกเครื่อง' : '🔊 เล่นเพลง (เครื่องกลาง)';
+                        dom.ppRemotePlayBtn.style.display = isRemote ? 'none' : 'inline-flex';
+                        dom.ppRemotePlayBtn.textContent = '🔊 เล่นเพลง (เครื่องกลาง)';
                     }
-                    schedulePlayerSyncedPlayback(snap);
                     if (dom.ppSpecialBanner) {
                         if (snap.currentSpecial === 'speed') {
                             dom.ppSpecialBanner.style.display = 'flex';
@@ -12356,17 +12368,29 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         state.party.lastWrongKey = '';
                         state.party.lastHintKey = '';
                         dom.ppGuessFeedback.textContent = '';
-                    } else if (isNewStage && !me.solved) {
-                        dom.ppGuessFeedback.textContent = '';
+                    } else if (isNewStage) {
+                        if (isRemote) stopPartyPlayerLocalAudio();
+                        if (!me.solved) dom.ppGuessFeedback.textContent = '';
                     }
                     renderPartyPlayerBandsBar();
                     syncPpCoinBetUI(snap);
                     renderPartyPlayerItemsUI(snap);
                     if (dom.ppLocalPlayBtn) {
                         dom.ppLocalPlayBtn.style.display = snap.currentPreviewUrl ? 'inline-flex' : 'none';
-                        if (!state.isAudioPlaying) dom.ppLocalPlayBtn.textContent = `🎧 ฟังเครื่องนี้ (${stage.label})`;
+                        dom.ppLocalPlayBtn.style.gridColumn = isRemote ? '1 / -1' : '';
+                        if (!state.isAudioPlaying) {
+                            dom.ppLocalPlayBtn.textContent = isRemote
+                                ? `🎧 ฟังเพลง (${stage.label})`
+                                : `🎧 ฟังเครื่องนี้ (${stage.label})`;
+                        }
                     }
                     updatePartyPlayerVoteUI(snap);
+
+                    const qAutoKey = `${snap.code || ''}:${snap.currentIndex}:${snap.currentPreviewUrl || ''}`;
+                    if (isRemote && snap.currentStage === 0 && snap.currentPreviewUrl && state.party.autoPlayedQuestionKey !== qAutoKey) {
+                        state.party.autoPlayedQuestionKey = qAutoKey;
+                        playPartyPlayerLocalClip(false, { isAutoSync: true });
+                    }
 
                     const wrongKey = (me.wrongGuesses || []).join('|');
                     if (wrongKey !== state.party.lastWrongKey) {
@@ -12394,10 +12418,11 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         dom.ppSolvedBox.style.display = 'none';
                         dom.ppLockedBox.style.display = 'block';
                         const isFinal = snap.currentStage >= STAGES.length - 1;
+                        const v = snap.nextVote || { needed: 1 };
                         dom.ppLockedTitle.textContent = `ยังไม่ถูกในท่อน ${stage.label}`;
                         dom.ppLockedSub.textContent = isFinal
-                            ? 'ใช้สิทธิ์ทายครบถึง 15 วิแล้ว รอเฉลย...'
-                            : `⏳ รอไปท่อน ${STAGES[snap.currentStage + 1].label} เพื่อทายอีกครั้ง (ถ้าทุกคนพลาดจะไปต่ออัตโนมัติ)`;
+                            ? 'ใช้สิทธิ์ทายครบถึง 15 วิแล้ว กดปุ่ม 👁️ ด้านบนเพื่อไปเฉลยเลย'
+                            : `⏩ กดปุ่มไปขั้นต่อไปด้านบนเพื่อฟังท่อน ${STAGES[snap.currentStage + 1].label} ได้เลย (${v.needed <= 1 ? 'กดแล้วไปทันที' : `ครบ ${v.needed} คนไปทันที`})`;
                         dom.ppInputSection.style.display = 'none';
                     } else {
                         dom.ppSolvedBox.style.display = 'none';
@@ -12413,23 +12438,24 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 }
 
                 if (snap.status === 'reveal') {
+                    const isRemote = Boolean(snap.rules && snap.rules.remoteMode);
                     const justEnteredReveal = !prevSnap || prevSnap.status !== 'reveal';
                     if (justEnteredReveal) {
                         clearSyncCountdownUI(dom.ppSyncCountdown);
                         stopPartyPlayerLocalAudio();
-                        if (snap.rules && snap.rules.remoteMode && snap.revealTrack && snap.revealTrack.previewUrl) {
-                            setTimeout(() => {
-                                if (state.party.snapshot && state.party.snapshot.status === 'reveal') {
-                                    playPartyPlayerLocalClip(true, { isAutoSync: true });
-                                }
-                            }, 180);
-                        }
                     }
                     updatePotAndTimerUI(snap);
                     showPartyPlayerView('reveal');
                     const tr = snap.revealTrack || {};
+                    if (dom.ppRevealRemotePlayBtn) {
+                        dom.ppRevealRemotePlayBtn.style.display = isRemote ? 'none' : 'inline-flex';
+                    }
                     if (dom.ppRevealLocalPlayBtn) {
                         dom.ppRevealLocalPlayBtn.style.display = tr.previewUrl ? 'inline-flex' : 'none';
+                        dom.ppRevealLocalPlayBtn.style.gridColumn = isRemote ? '1 / -1' : '';
+                        if (!state.isAudioPlaying) {
+                            dom.ppRevealLocalPlayBtn.textContent = isRemote ? '🎧 ฟังเพลงเฉลย (30 วิ)' : '🎧 ฟังเครื่องนี้';
+                        }
                     }
                     updatePartyPlayerVoteUI(snap);
                     const winner = snap.questionWinner;
@@ -12506,6 +12532,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 }
 
                 if (snap.status === 'summary') {
+                    state.party.autoPlayedQuestionKey = '';
                     stopPartyPlayerLocalAudio();
                     updatePotAndTimerUI(snap);
                     showPartyPlayerView('summary');
