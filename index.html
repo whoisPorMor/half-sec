@@ -6134,7 +6134,11 @@
             }
 
             function getCurrentMixArtistList() {
+                // Only show "วงที่เลือก" sidebar & player band chips when user hand-picked specific bands in Custom Mix
                 if (!state.selectedArtist || !state.selectedArtist.isMix) return [];
+                const cat = state.selectedArtist.category;
+                const isCustomPicked = Boolean(cat && String(cat.id || '').startsWith('custom_'));
+                if (!isCustomPicked) return [];
                 if (state.artistTracks && state.artistTracks.length > 0) {
                     const map = new Map();
                     for (const t of state.artistTracks) {
@@ -6146,7 +6150,6 @@
                     }
                     return Array.from(map.values());
                 }
-                const cat = state.selectedArtist.category;
                 if (cat && Array.isArray(cat.artists)) {
                     return cat.artists.map((a) => ({ name: typeof a === 'string' ? a : a.artistName, count: 0 }));
                 }
@@ -10991,23 +10994,10 @@
 
             function getPlayerMixArtists() {
                 const snap = state.party.snapshot;
-                if (snap && Array.isArray(snap.mixArtists) && snap.mixArtists.length > 1) {
-                    return snap.mixArtists;
+                if (snap && Array.isArray(snap.mixArtists)) {
+                    return snap.mixArtists.length > 1 ? snap.mixArtists : [];
                 }
-                const cat = state.party.playerCatalog || [];
-                const seen = new Map();
-                for (const s of cat) {
-                    let aName = (s.artistName || '').trim();
-                    if (!aName && s.altDisplay && snap && snap.artistName && /คละ|🔥|🎸|🌙|💖|💔|📼|🎤|🌾|🎛️/.test(snap.artistName)) {
-                        const parts = String(s.altDisplay).split(' • ');
-                        aName = parts[parts.length - 1].trim();
-                    }
-                    if (!aName) continue;
-                    const k = normalizeCompact(aName);
-                    if (k && !seen.has(k)) seen.set(k, aName);
-                }
-                const list = Array.from(seen.values());
-                return list.length > 1 ? list : [];
+                return [];
             }
 
             function getSongArtistNameForFilter(song) {
