@@ -3777,6 +3777,145 @@
                 font-size: 0.84rem;
             }
         }
+
+        /* Remote Sync Audio, Floating Reactions & Auto-Reconnect */
+        .pp-reconnect-banner {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 14px;
+            margin-bottom: 12px;
+            border-radius: var(--radius-sm);
+            background: var(--warning-soft);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: var(--warning);
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .pp-audio-unlock-card {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border-radius: var(--radius-md);
+            background: var(--accent-soft);
+            border: 1.5px solid var(--accent-ring);
+        }
+
+        .pp-audio-unlock-card.unlocked {
+            background: var(--success-soft);
+            border-color: rgba(27, 127, 75, 0.35);
+        }
+
+        .sync-countdown-pill {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 16px;
+            margin: 0 auto 10px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: var(--accent-text);
+            font-size: 0.94rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+            width: fit-content;
+        }
+
+        .reaction-bar {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 12px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            overflow-anchor: none;
+        }
+
+        .reaction-btn {
+            border: 1px solid transparent;
+            background: var(--surface);
+            border-radius: 999px;
+            width: 40px;
+            height: 36px;
+            font-size: 1.15rem;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.12s, border-color 0.14s, background 0.14s;
+            touch-action: manipulation;
+        }
+
+        .reaction-btn:hover {
+            transform: scale(1.12);
+            border-color: var(--accent-ring);
+        }
+
+        .reaction-btn:active {
+            transform: scale(0.92);
+        }
+
+        .floating-reaction-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .floating-reaction-item {
+            position: absolute;
+            bottom: 72px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(20, 20, 28, 0.84);
+            color: #fff;
+            font-size: 0.86rem;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            animation: floatUpReaction 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            will-change: transform, opacity;
+        }
+
+        .floating-reaction-emoji {
+            font-size: 1.35rem;
+            line-height: 1;
+        }
+
+        @keyframes floatUpReaction {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 16px) scale(0.75);
+            }
+            12% {
+                opacity: 1;
+                transform: translate(-50%, -18px) scale(1.06);
+            }
+            80% {
+                opacity: 0.96;
+                transform: translate(-50%, -195px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -255px) scale(0.92);
+            }
+        }
     </style>
 </head>
 
@@ -4246,6 +4385,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 <div class="round-dots" id="round-dots" aria-hidden="true"></div>
 
                 <div id="game-guess-card" class="card">
+                    <div id="host-sync-countdown" class="sync-countdown-pill">🌍 กำลังเริ่มเพลงพร้อมกันใน 3...</div>
                     <div id="game-special-banner" class="special-banner">⚡ ข้อพิเศษ คูณ 2!</div>
                     <div id="host-pot-banner" class="pot-banner">
                         <div class="pot-banner-left">
@@ -4588,12 +4728,20 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 <span class="rule-toggle-pill">เปิด</span>
                             </button>
                             <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="autoAdvanceWrong"
-                                role="switch" aria-checked="true" style="grid-column: 1 / -1;">
+                                role="switch" aria-checked="true">
                                 <span class="rule-toggle-info">
-                                    <span class="rule-toggle-title">⏩ ตอบผิดครบทุกคน เลื่อนขั้นอัตโนมัติ</span>
-                                    <span class="rule-toggle-sub">ไม่ต้องรอโฮสต์กดขอฟังเพิ่มเมื่อทุกคนพลาดท่อนนี้</span>
+                                    <span class="rule-toggle-title">⏩ ผิดครบเลื่อนขั้นอัตโนมัติ</span>
+                                    <span class="rule-toggle-sub">ไม่ต้องรอโฮสต์เมื่อทุกคนพลาดท่อนนี้</span>
                                 </span>
                                 <span class="rule-toggle-pill">เปิด</span>
+                            </button>
+                            <button type="button" class="rule-toggle-btn" data-rule-toggle="remoteMode"
+                                role="switch" aria-checked="false">
+                                <span class="rule-toggle-info">
+                                    <span class="rule-toggle-title">🌍 โหมดเล่นต่างบ้าน</span>
+                                    <span class="rule-toggle-sub">นับถอยหลังแล้วเปิดเสียงพร้อมกันทุกเครื่อง</span>
+                                </span>
+                                <span class="rule-toggle-pill">ปิด</span>
                             </button>
                         </div>
                     </div>
@@ -4673,10 +4821,16 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 <strong>Netlify Drop / Cloudflare Pages / GitHub Pages</strong> (ฟรี 10 วิ) เพื่อให้สแกน
                                 QR เล่นออนไลน์ได้จากมือถือทุกเครื่องทันที!</div>
                         </div>
-                        <button type="button" id="party-copy-link-btn" class="btn btn-secondary"
-                            style="padding:8px 16px; font-size:0.88rem;">
-                            คัดลอกลิงก์ชวนเพื่อน
-                        </button>
+                        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                            <button type="button" id="party-share-link-btn" class="btn btn-primary"
+                                style="padding:8px 16px; font-size:0.88rem;">
+                                📤 แชร์ลิงก์ชวนเพื่อน (LINE / Discord)
+                            </button>
+                            <button type="button" id="party-copy-link-btn" class="btn btn-secondary"
+                                style="padding:8px 16px; font-size:0.88rem;">
+                                📋 คัดลอกลิงก์
+                            </button>
+                        </div>
                         <div id="party-copy-link-msg" class="copy-feedback" style="margin-top:6px;"></div>
                     </div>
 
@@ -4694,6 +4848,10 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
             <!-- PARTY PLAYER SCREEN (PHONES / OWN DEVICE — SILENT) -->
             <section id="screen-party-player" class="screen" aria-label="ผู้เล่นโหมดปาร์ตี้">
                 <div class="card">
+                    <div id="pp-reconnect-banner" class="pp-reconnect-banner">
+                        <div class="spinner" style="width:14px;height:14px;"></div>
+                        <span id="pp-reconnect-text">การเชื่อมต่อหลุด กำลังต่อห้องใหม่...</span>
+                    </div>
                     <!-- Sub-view 1: Join Form -->
                     <div id="pp-join-view">
                         <div class="top-nav" style="margin-bottom:10px;">
@@ -4744,6 +4902,13 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                             <div class="spinner"></div>
                             <div>รอเครื่องกลางกดเริ่มเกม...</div>
                         </div>
+                        <div id="pp-audio-unlock-card" class="pp-audio-unlock-card">
+                            <div style="font-size:0.85rem; line-height:1.4;">
+                                <strong id="pp-audio-unlock-title">🌍 ห้องนี้เปิดโหมดเล่นต่างบ้าน</strong><br>
+                                <span id="pp-audio-unlock-sub" style="color:var(--text-muted);">แตะปุ่มเพื่อเปิดเสียงให้เล่นพร้อมเพื่อนอัตโนมัติ</span>
+                            </div>
+                            <button type="button" id="pp-audio-unlock-btn" class="btn btn-primary" style="padding:8px 14px; font-size:0.86rem;">🔊 เปิดเสียงพร้อมเล่น</button>
+                        </div>
                         <div id="pp-lobby-bands-bar" class="pp-bands-bar" style="display:none; margin-bottom:14px;">
                             <div class="pp-bands-bar-label">🎵 วงที่เลือกในรอบนี้</div>
                             <div id="pp-lobby-bands-chips" class="pp-bands-chips"></div>
@@ -4784,6 +4949,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         </div>
 
                         <div class="pp-stage-card">
+                            <div id="pp-sync-countdown" class="sync-countdown-pill">🌍 กำลังเริ่มเพลงใน 3...</div>
                             <div class="pp-listen-badge" id="pp-listen-badge">🔊 ฟังเสียงจากเครื่องกลาง • ⚡ ชิงตอบคนแรก
                             </div>
                             <p class="stage-info" id="pp-stage-info">ท่อนปัจจุบัน: 0.5 วินาที</p>
@@ -4930,6 +5096,15 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         </div>
                         <button type="button" id="pp-leave-summary-btn"
                             class="btn btn-ghost btn-full">ออกจากห้อง</button>
+                    </div>
+
+                    <div id="pp-reaction-bar" class="reaction-bar" aria-label="ส่งอีโมจิรีแอคชัน">
+                        <button type="button" class="reaction-btn" data-react="🔥" aria-label="ไฟลุก">🔥</button>
+                        <button type="button" class="reaction-btn" data-react="😂" aria-label="ขำ">😂</button>
+                        <button type="button" class="reaction-btn" data-react="😭" aria-label="ร้องไห้">😭</button>
+                        <button type="button" class="reaction-btn" data-react="😱" aria-label="ช็อก">😱</button>
+                        <button type="button" class="reaction-btn" data-react="👏" aria-label="ปรบมือ">👏</button>
+                        <button type="button" class="reaction-btn" data-react="🎵" aria-label="เพลงเพราะ">🎵</button>
                     </div>
                 </div>
             </section>
@@ -5081,6 +5256,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
     </div>
 
     <audio id="game-audio" preload="auto" crossorigin="anonymous" playsinline></audio>
+    <div id="floating-reaction-layer" class="floating-reaction-layer" aria-hidden="true"></div>
 
     <script>
         (function () {
@@ -5292,7 +5468,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 enableSpecial: true,
                 enableStreak: true,
                 enableAudioFade: true,
-                autoAdvanceWrong: true
+                autoAdvanceWrong: true,
+                remoteMode: false
             };
 
             const isTouchDevice = () => Boolean(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
@@ -5376,7 +5553,13 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     lastBandsBarKey: '',
                     lastChoicesKey: '',
                     lastWrongKey: '',
-                    lastHintKey: ''
+                    lastHintKey: '',
+                    ppAudioUnlocked: false,
+                    lastSyncPlayId: 0,
+                    syncPlayTimer: null,
+                    syncCountdownTimer: null,
+                    lastReactionAt: 0,
+                    reconnecting: false
                 }
             };
 
@@ -5568,7 +5751,18 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 partyHostUrl: $('party-host-url'),
                 partyHostFileNotice: $('party-host-file-notice'),
                 partyCopyLinkBtn: $('party-copy-link-btn'),
+                partyShareLinkBtn: $('party-share-link-btn'),
                 partyCopyLinkMsg: $('party-copy-link-msg'),
+                hostSyncCountdown: $('host-sync-countdown'),
+                ppReconnectBanner: $('pp-reconnect-banner'),
+                ppReconnectText: $('pp-reconnect-text'),
+                ppAudioUnlockCard: $('pp-audio-unlock-card'),
+                ppAudioUnlockTitle: $('pp-audio-unlock-title'),
+                ppAudioUnlockSub: $('pp-audio-unlock-sub'),
+                ppAudioUnlockBtn: $('pp-audio-unlock-btn'),
+                ppSyncCountdown: $('pp-sync-countdown'),
+                ppReactionBar: $('pp-reaction-bar'),
+                floatingReactionLayer: $('floating-reaction-layer'),
                 partyHostPlayerCount: $('party-host-player-count'),
                 partyHostRoster: $('party-host-roster'),
                 partyHostStartBtn: $('party-host-start-btn'),
@@ -7891,6 +8085,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
             function applyRulePreset(preset) {
                 const keepFade = state.rules.enableAudioFade !== false;
+                const keepRemote = Boolean(state.rules.remoteMode);
                 if (preset === 'classic') {
                     state.rules = {
                         choiceMode: false,
@@ -7899,7 +8094,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         enableSpecial: false,
                         enableStreak: false,
                         enableAudioFade: keepFade,
-                        autoAdvanceWrong: false
+                        autoAdvanceWrong: false,
+                        remoteMode: keepRemote
                     };
                     if (state.party.scoringMode === 'coins') selectPartyScoringMode('first');
                     if (state.party.potMode !== 'off') { state.party.potMode = 'off'; syncPotModeButtons(); }
@@ -7912,7 +8108,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         enableSpecial: false,
                         enableStreak: true,
                         enableAudioFade: keepFade,
-                        autoAdvanceWrong: true
+                        autoAdvanceWrong: true,
+                        remoteMode: keepRemote
                     };
                     if (state.party.scoringMode === 'coins') selectPartyScoringMode('first');
                     if (state.party.potMode !== 'off') { state.party.potMode = 'off'; syncPotModeButtons(); }
@@ -7924,7 +8121,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         enableSpecial: true,
                         enableStreak: true,
                         enableAudioFade: keepFade,
-                        autoAdvanceWrong: true
+                        autoAdvanceWrong: true,
+                        remoteMode: keepRemote
                     };
                 }
                 saveRulesToStorage();
@@ -8224,7 +8422,12 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (state.party.role === 'host') {
                     partyHostPost({ action: 'setClipStart', clipStart: state.currentClipStart });
                 }
-                playCurrentClip({ isAutoPlay: true });
+                if (state.party.role === 'host' && state.rules.remoteMode) {
+                    scheduleHostSyncedPlayback(1400);
+                } else {
+                    clearSyncCountdownUI(dom.hostSyncCountdown);
+                    playCurrentClip({ isAutoPlay: true });
+                }
             }
 
             function updateStageUI() {
@@ -8984,7 +9187,11 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (state.party.role === 'host') {
                     partyHostPost({ action: 'setStage', stage: state.currentStage });
                 }
-                playCurrentClip();
+                if (state.party.role === 'host' && state.rules.remoteMode) {
+                    scheduleHostSyncedPlayback(550);
+                } else {
+                    playCurrentClip();
+                }
             }
 
             function skipCurrentSong() {
@@ -9836,7 +10043,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 return out;
             }
 
-            function createP2PPartyHost(initConfig, onHostState, onHostRemote) {
+            function createP2PPartyHost(initConfig, onHostState, onHostRemote, onHostReaction) {
                 const P2P_STAGES_PTS = [100, 80, 60, 40, 20, 10];
                 const P2P_START_COINS = 100;
                 const P2P_POT_ANTE = 10;
@@ -9850,7 +10057,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         enableItems: typeof src.enableItems === 'boolean' ? src.enableItems : Boolean(fb.enableItems),
                         enableSpecial: typeof src.enableSpecial === 'boolean' ? src.enableSpecial : Boolean(fb.enableSpecial),
                         enableStreak: typeof src.enableStreak === 'boolean' ? src.enableStreak : Boolean(fb.enableStreak),
-                        autoAdvanceWrong: typeof src.autoAdvanceWrong === 'boolean' ? src.autoAdvanceWrong : Boolean(fb.autoAdvanceWrong)
+                        enableAudioFade: typeof src.enableAudioFade === 'boolean' ? src.enableAudioFade : (fb.enableAudioFade !== false),
+                        autoAdvanceWrong: typeof src.autoAdvanceWrong === 'boolean' ? src.autoAdvanceWrong : Boolean(fb.autoAdvanceWrong),
+                        remoteMode: typeof src.remoteMode === 'boolean' ? src.remoteMode : Boolean(fb.remoteMode)
                     };
                 };
 
@@ -9904,9 +10113,17 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     roundTracks: [],
                     currentIndex: 0,
                     currentStage: 0,
+                    syncPlayId: 0,
+                    syncPlayAt: 0,
                     nextVotes: new Set(),
                     players: new Map(),
                     closed: false
+                };
+
+                const bumpSyncPlay = (delayMs = 1400) => {
+                    if (!room.rules || !room.rules.remoteMode) return;
+                    room.syncPlayId += 1;
+                    room.syncPlayAt = Date.now() + delayMs;
                 };
 
                 let peer = null;
@@ -9978,7 +10195,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const activeIds = new Set(tracked.map((p) => p.id));
                     const voteCount = Array.from(room.nextVotes).filter((id) => activeIds.has(id)).length;
                     const voteTotal = tracked.length;
-                    const voteNeeded = Math.max(1, Math.ceil(voteTotal / 2));
+                    const voteNeeded = voteTotal <= 1 ? 1 : Math.max(2, Math.ceil(voteTotal / 2));
                     const nextAction = room.status === 'guess'
                         ? (room.currentStage < P2P_STAGES_PTS.length - 1 ? 'nextStage' : 'reveal')
                         : (room.status === 'reveal' ? 'nextQuestion' : null);
@@ -10010,6 +10227,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         currentPlaybackRate: curSpecial === 'speed' ? 1.35 : 1,
                         currentPreviewUrl: (room.status === 'guess' && cur) ? (cur.previewUrl || '') : '',
                         currentClipStart: (room.status === 'guess' && cur) ? (Number(cur.clipStart) || 0) : 0,
+                        syncPlayId: room.syncPlayId || 0,
+                        syncPlayAt: room.status === 'guess' ? (room.syncPlayAt || 0) : 0,
                         allSolved,
                         allDoneQuestion,
                         allActedThisStage,
@@ -10148,6 +10367,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         room.nextVotes.clear();
                         if (room.currentStage < P2P_STAGES_PTS.length - 1) {
                             room.currentStage += 1;
+                            bumpSyncPlay(550);
                             startTimer();
                             broadcast();
                             onHostRemote({ command: 'nextStage', stage: room.currentStage, reason: 'timeout', ts: Date.now() });
@@ -10184,6 +10404,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                             onHostRemote({ command: 'reveal', reason: allDoneQ ? 'allDone' : 'allWrong', ts: Date.now() });
                         } else {
                             room.currentStage += 1;
+                            bumpSyncPlay(550);
                             startTimer();
                             broadcast();
                             onHostRemote({ command: 'nextStage', stage: room.currentStage, reason: 'allWrong', ts: Date.now() });
@@ -10272,11 +10493,12 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         room.status = 'guess';
                         resetPlayersRound();
                         collectAnte();
+                        bumpSyncPlay(1400);
                         startTimer();
                     } else if (action === 'setStage') {
                         const st = Number(body.stage);
                         if (room.status === 'guess' && Number.isInteger(st) && st >= 0 && st < P2P_STAGES_PTS.length) {
-                            clearAutoAdv(); room.currentStage = st; room.nextVotes.clear(); startTimer();
+                            clearAutoAdv(); room.currentStage = st; room.nextVotes.clear(); bumpSyncPlay(550); startTimer();
                         }
                     } else if (action === 'setClipStart') {
                         const cur = room.roundTracks[room.currentIndex];
@@ -10287,7 +10509,18 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         const nextIdx = Number.isInteger(body.index) ? body.index : room.currentIndex + 1;
                         clearAutoAdv(); clearStgTimer(); room.nextVotes.clear();
                         if (nextIdx >= room.roundTracks.length) room.status = 'summary';
-                        else { room.currentIndex = nextIdx; room.currentStage = 0; room.status = 'guess'; resetPlayersQ(); collectAnte(); startTimer(); }
+                        else { room.currentIndex = nextIdx; room.currentStage = 0; room.status = 'guess'; resetPlayersQ(); collectAnte(); bumpSyncPlay(1400); startTimer(); }
+                    } else if (action === 'reaction') {
+                        const emoji = String(body.emoji || '').slice(0, 8);
+                        const name = String(body.name || 'โฮสต์').slice(0, 24);
+                        if (emoji) {
+                            const ev = { type: 'reaction', emoji, name, ts: Date.now() };
+                            if (onHostReaction) onHostReaction(ev);
+                            for (const p of room.players.values()) {
+                                for (const c of p.conns) safeSend(c, ev);
+                            }
+                        }
+                        return { ok: true };
                     } else if (action === 'summary') {
                         clearAutoAdv(); clearStgTimer(); room.status = 'summary'; room.nextVotes.clear();
                     } else if (action === 'backToLobby') {
@@ -10478,7 +10711,19 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         }
                     }
 
+                    if (action === 'reaction') {
+                        const emoji = String(body.emoji || '').slice(0, 8);
+                        if (!emoji) return { ok: false, error: 'Invalid emoji' };
+                        const ev = { type: 'reaction', emoji, name: player.name, ts: Date.now() };
+                        if (onHostReaction) onHostReaction(ev);
+                        for (const p of room.players.values()) {
+                            for (const c of p.conns) safeSend(c, ev);
+                        }
+                        return { ok: true };
+                    }
+
                     if (action === 'remote') {
+                        if (body.command === 'pingCheck') return { ok: true, pong: true };
                         if (room.status !== 'guess' && room.status !== 'reveal') return { ok: false, error: 'ยังไม่อยู่ในหน้าเล่นเพลง' };
                         if (body.command === 'voteNext') {
                             if (room.nextVotes.has(player.id)) {
@@ -10492,12 +10737,12 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                             const tracked = online.length > 0 ? online : all;
                             const activeIds = new Set(tracked.map((p) => p.id));
                             const voteCount = Array.from(room.nextVotes).filter((id) => activeIds.has(id)).length;
-                            const voteNeeded = Math.max(1, Math.ceil(tracked.length / 2));
+                            const voteNeeded = tracked.length <= 1 ? 1 : Math.max(2, Math.ceil(tracked.length / 2));
                             if (voteCount >= voteNeeded) {
                                 clearAutoAdv(); room.nextVotes.clear();
                                 let rp = null;
                                 if (room.status === 'guess' && room.currentStage < P2P_STAGES_PTS.length - 1) {
-                                    room.currentStage += 1; startTimer();
+                                    room.currentStage += 1; bumpSyncPlay(550); startTimer();
                                     rp = { command: 'nextStage', stage: room.currentStage, byId: player.id, byName: player.name, ts: Date.now() };
                                 } else if (room.status === 'guess') {
                                     room.status = 'reveal'; finalizeReveal();
@@ -10506,7 +10751,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                     const nextIdx = room.currentIndex + 1;
                                     const isSummary = nextIdx >= room.roundTracks.length;
                                     if (isSummary) { room.status = 'summary'; clearStgTimer(); }
-                                    else { room.currentIndex = nextIdx; room.currentStage = 0; room.status = 'guess'; resetPlayersQ(); collectAnte(); startTimer(); }
+                                    else { room.currentIndex = nextIdx; room.currentStage = 0; room.status = 'guess'; resetPlayersQ(); collectAnte(); bumpSyncPlay(1400); startTimer(); }
                                     rp = { command: 'nextQuestion', nextIndex: nextIdx, isSummary, byId: player.id, byName: player.name, ts: Date.now() };
                                 }
                                 broadcast();
@@ -10517,6 +10762,10 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                             return { ok: true, command: 'voteNext', voted: true, triggered: false, count: voteCount, needed: voteNeeded };
                         }
                         const cmd = body.command === 'toggle' ? 'toggle' : 'replay';
+                        if (cmd === 'replay' && room.status === 'guess' && room.rules && room.rules.remoteMode) {
+                            bumpSyncPlay(550);
+                            broadcast();
+                        }
                         onHostRemote({ command: cmd, byId: player.id, byName: player.name, ts: Date.now() });
                         return { ok: true, command: cmd };
                     }
@@ -10656,6 +10905,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 if (handlers.onCatalog) handlers.onCatalog(msg);
                             } else if (msg.type === 'state') {
                                 if (handlers.onState) handlers.onState(msg.snapshot);
+                            } else if (msg.type === 'reaction') {
+                                if (handlers.onReaction) handlers.onReaction(msg);
                             } else if (msg.type === 'closed') {
                                 closed = true;
                                 destroy();
@@ -10665,9 +10916,12 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         c.on('close', () => {
                             for (const [, entry] of pending.entries()) { clearTimeout(entry.t); entry.reject(new Error('การเชื่อมต่อหลุด')); }
                             pending.clear();
-                            if (!closed && handlers.onClosed) {
-                                closed = true;
-                                handlers.onClosed('การเชื่อมต่อกับเครื่องกลางหลุด กรุณาเข้าห้องใหม่อีกครั้ง');
+                            if (!closed) {
+                                if (handlers.onDisconnected) handlers.onDisconnected();
+                                else if (handlers.onClosed) {
+                                    closed = true;
+                                    handlers.onClosed('การเชื่อมต่อกับเครื่องกลางหลุด กรุณาเข้าห้องใหม่อีกครั้ง');
+                                }
                             }
                         });
                         c.on('error', () => fail('ไม่สามารถเชื่อมต่อห้องนี้ได้'));
@@ -10705,6 +10959,233 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 return data;
             }
 
+            /* =====================================================================
+             * REMOTE SYNC AUDIO, FLOATING REACTIONS, SHARE LINK & AUTO-RECONNECT
+             * ===================================================================== */
+            const PARTY_SESSION_KEY = 'halfsec_party_session_v1';
+
+            function savePartySession() {
+                if (state.party.role !== 'player' || !state.party.roomCode) return;
+                try {
+                    sessionStorage.setItem(PARTY_SESSION_KEY, JSON.stringify({
+                        roomCode: state.party.roomCode,
+                        playerId: state.party.playerId,
+                        playerName: state.party.playerName,
+                        ts: Date.now()
+                    }));
+                } catch (_) { }
+            }
+
+            function clearPartySession() {
+                try { sessionStorage.removeItem(PARTY_SESSION_KEY); } catch (_) { }
+            }
+
+            function spawnFloatingReaction(emoji, name) {
+                if (!dom.floatingReactionLayer || !emoji) return;
+                const el = document.createElement('div');
+                el.className = 'floating-reaction-item';
+                const leftPct = 14 + Math.random() * 72;
+                el.style.left = `${leftPct.toFixed(1)}%`;
+                el.innerHTML = `<span class="floating-reaction-emoji">${escapeHtml(emoji)}</span>${name ? `<span>${escapeHtml(name)}</span>` : ''}`;
+                dom.floatingReactionLayer.appendChild(el);
+                setTimeout(() => { el.remove(); }, 2300);
+            }
+
+            async function sendPartyReaction(emoji) {
+                if (!emoji) return;
+                const now = Date.now();
+                if (now - (state.party.lastReactionAt || 0) < 350) return;
+                state.party.lastReactionAt = now;
+                if (state.party.role === 'host') {
+                    await partyHostPost({ action: 'reaction', emoji, name: 'โฮสต์' });
+                } else if (state.party.role === 'player') {
+                    try {
+                        if (state.party.transport === 'p2p' && state.party.p2pClient) {
+                            await state.party.p2pClient.sendReq('reaction', { playerId: state.party.playerId, emoji });
+                        } else {
+                            await partyPlayerPost('remote', { playerId: state.party.playerId, command: 'reaction', emoji });
+                        }
+                    } catch (_) { }
+                }
+            }
+
+            function clearSyncCountdownUI(el) {
+                if (state.party.syncPlayTimer) { clearTimeout(state.party.syncPlayTimer); state.party.syncPlayTimer = null; }
+                if (state.party.syncCountdownTimer) { clearInterval(state.party.syncCountdownTimer); state.party.syncCountdownTimer = null; }
+                if (el) el.style.display = 'none';
+            }
+
+            function runCountdownPill(el, targetLocalMs, labelPrefix, onFire) {
+                clearSyncCountdownUI(el);
+                const delayMs = Math.max(0, targetLocalMs - Date.now());
+                if (delayMs < 120) {
+                    onFire();
+                    return;
+                }
+                if (el) {
+                    el.style.display = 'inline-flex';
+                    const updateLabel = () => {
+                        const rem = Math.max(0, targetLocalMs - Date.now());
+                        if (rem <= 60) {
+                            el.textContent = '🎵 กำลังเล่นพร้อมกัน!';
+                            return;
+                        }
+                        const step = rem > 900 ? 3 : (rem > 450 ? 2 : 1);
+                        el.textContent = `${labelPrefix} ${step}...`;
+                    };
+                    updateLabel();
+                    state.party.syncCountdownTimer = setInterval(updateLabel, 100);
+                }
+                state.party.syncPlayTimer = setTimeout(() => {
+                    clearSyncCountdownUI(el);
+                    onFire();
+                }, delayMs);
+            }
+
+            function scheduleHostSyncedPlayback(delayMs) {
+                stopAudio();
+                runCountdownPill(dom.hostSyncCountdown, Date.now() + delayMs, '🌍 เริ่มเพลงพร้อมกันใน', () => {
+                    if (state.screen === 'game' && state.phase === 'guess') {
+                        playCurrentClip({ isAutoPlay: true });
+                    }
+                });
+            }
+
+            function schedulePlayerSyncedPlayback(snap) {
+                if (!snap || !snap.currentPreviewUrl || !snap.rules || !snap.rules.remoteMode) return;
+                const syncId = Number(snap.syncPlayId) || 0;
+                if (!syncId || syncId <= state.party.lastSyncPlayId) return;
+                state.party.lastSyncPlayId = syncId;
+
+                // Preload audio immediately while counting down!
+                const url = snap.currentPreviewUrl;
+                if (state.loadedPreviewUrl !== url) {
+                    try {
+                        dom.audio.pause();
+                        dom.audio.src = url;
+                        dom.audio.load();
+                        state.loadedPreviewUrl = url;
+                    } catch (_) { }
+                }
+                const targetLocalMs = snap.syncPlayAt
+                    ? (snap.syncPlayAt - (state.party.clockOffsetMs || 0))
+                    : (Date.now() + 400);
+                runCountdownPill(dom.ppSyncCountdown, targetLocalMs, '🌍 เริ่มเพลงพร้อมกันใน', () => {
+                    const curSnap = state.party.snapshot;
+                    if (state.screen === 'partyPlayer' && curSnap && curSnap.status === 'guess') {
+                        playPartyPlayerLocalClip(false, { isAutoSync: true });
+                    }
+                });
+            }
+
+            function unlockPlayerAudioGesture() {
+                state.party.ppAudioUnlocked = true;
+                try {
+                    if (isAudioFadeEnabled()) ensureAudioGraph();
+                    // Unlock HTML5 <audio> on iOS Safari with a muted silent gesture
+                    if (dom.audio && dom.audio.paused) {
+                        const prevMuted = dom.audio.muted;
+                        dom.audio.muted = true;
+                        const p = dom.audio.play();
+                        if (p && typeof p.then === 'function') {
+                            p.then(() => { dom.audio.pause(); dom.audio.muted = prevMuted; }).catch(() => { dom.audio.muted = prevMuted; });
+                        } else {
+                            dom.audio.muted = prevMuted;
+                        }
+                    }
+                } catch (_) { }
+                if (dom.ppAudioUnlockCard) dom.ppAudioUnlockCard.classList.add('unlocked');
+                if (dom.ppAudioUnlockTitle) dom.ppAudioUnlockTitle.textContent = '✅ เปิดเสียงพร้อมเล่นต่างบ้านแล้ว!';
+                if (dom.ppAudioUnlockSub) dom.ppAudioUnlockSub.textContent = 'เมื่อเริ่มเกม เพลงจะเล่นพร้อมเพื่อนอัตโนมัติทุกข้อ';
+                if (dom.ppAudioUnlockBtn) {
+                    dom.ppAudioUnlockBtn.textContent = '✓ พร้อมแล้ว';
+                    dom.ppAudioUnlockBtn.disabled = true;
+                }
+            }
+
+            function setReconnectBanner(show, text) {
+                if (!dom.ppReconnectBanner) return;
+                dom.ppReconnectBanner.style.display = show ? 'flex' : 'none';
+                if (text && dom.ppReconnectText) dom.ppReconnectText.textContent = text;
+            }
+
+            async function attemptP2PAutoReconnect() {
+                if (state.party.reconnecting) return;
+                if (state.party.role !== 'player' || state.party.transport !== 'p2p' || !state.party.roomCode) return;
+                state.party.reconnecting = true;
+                const code = state.party.roomCode;
+                const name = state.party.playerName;
+                const pid = state.party.playerId;
+                const delays = [1400, 2400, 3500, 5000, 6500, 8000];
+
+                for (let attempt = 0; attempt < delays.length; attempt++) {
+                    if (state.party.role !== 'player' || state.party.roomCode !== code) {
+                        state.party.reconnecting = false;
+                        setReconnectBanner(false);
+                        return;
+                    }
+                    setReconnectBanner(true, `การเชื่อมต่อหลุด กำลังต่อห้อง #${code} ใหม่ (${attempt + 1}/${delays.length})...`);
+                    await new Promise((r) => setTimeout(r, delays[attempt]));
+                    if (state.party.role !== 'player' || state.party.roomCode !== code) {
+                        state.party.reconnecting = false;
+                        setReconnectBanner(false);
+                        return;
+                    }
+                    try {
+                        if (state.party.p2pClient) { state.party.p2pClient.destroy(); state.party.p2pClient = null; }
+                        const client = createP2PPartyClient(code, {
+                            onCatalog: (payload) => {
+                                state.party.playerCatalog = Array.isArray(payload.catalog) ? payload.catalog : [];
+                                state.party.playerCatalogVersion = payload.catalogVersion || 0;
+                                renderMixSidebar();
+                                renderPartyPlayerBandsBar();
+                                if (state.party.snapshot && state.party.snapshot.status === 'guess') {
+                                    renderPartyPlayerSongList(dom.ppAnswerInput.value);
+                                }
+                            },
+                            onState: (nextSnap) => {
+                                const prevSnap = state.party.snapshot;
+                                state.party.snapshot = nextSnap;
+                                renderPartyPlayerState(nextSnap, prevSnap);
+                            },
+                            onReaction: (ev) => spawnFloatingReaction(ev.emoji, ev.name),
+                            onDisconnected: () => attemptP2PAutoReconnect(),
+                            onClosed: (reason) => leavePartyPlayer(reason)
+                        });
+                        await client.connect();
+                        const data = await client.sendReq('join', { name, playerId: pid });
+                        if (data && data.ok) {
+                            state.party.p2pClient = client;
+                            state.party.playerId = data.playerId;
+                            state.party.playerCatalog = Array.isArray(data.catalog) ? data.catalog : state.party.playerCatalog;
+                            state.party.playerCatalogVersion = data.catalogVersion || state.party.playerCatalogVersion;
+                            const prevSnap = state.party.snapshot;
+                            state.party.snapshot = data.snapshot;
+                            state.party.reconnecting = false;
+                            setReconnectBanner(false);
+                            savePartySession();
+                            renderPartyPlayerState(data.snapshot, prevSnap);
+                            return;
+                        }
+                        client.destroy();
+                    } catch (_) { }
+                }
+
+                state.party.reconnecting = false;
+                setReconnectBanner(false);
+                leavePartyPlayer('ไม่สามารถต่อกลับเข้าห้องได้ (ห้องอาจปิดไปแล้ว หรือเน็ตหลุดนานเกินไป)');
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && state.party.role === 'player' && state.party.transport === 'p2p') {
+                    if (state.party.reconnecting) return;
+                    if (state.party.p2pClient) {
+                        state.party.p2pClient.sendReq('remote', { playerId: state.party.playerId, command: 'pingCheck' }, 2500)
+                            .catch(() => attemptP2PAutoReconnect());
+                    }
+                }
+            });
+
             function handlePartyHostRemoteEvent(msg) {
                 if (!msg || typeof msg !== 'object') return;
                 if (msg.command === 'nextStage') {
@@ -10713,7 +11194,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         dom.guessFeedback.textContent = '';
                         updateStageUI();
                         setVisualPlaybackProgress(0);
-                        playCurrentClip({ isAutoPlay: true });
+                        if (state.rules.remoteMode) scheduleHostSyncedPlayback(550);
+                        else playCurrentClip({ isAutoPlay: true });
                         if (dom.partyHostGuessHint) {
                             dom.partyHostGuessHint.textContent = msg.reason === 'timeout'
                                 ? `⏱️ หมดเวลา — ปลดล็อกฟังเพิ่มเป็น ${STAGES[state.currentStage].duration} วิอัตโนมัติ!`
@@ -10749,7 +11231,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         }
                     }
                 } else if ((msg.command === 'replay' || msg.command === 'toggle') && state.screen === 'game' && state.phase === 'guess') {
-                    playCurrentClip({ isAutoPlay: true });
+                    if (state.rules.remoteMode) scheduleHostSyncedPlayback(550);
+                    else playCurrentClip({ isAutoPlay: true });
                     if (dom.partyHostGuessHint && msg.byName) {
                         dom.partyHostGuessHint.textContent = `🔊 ${msg.byName} กดเล่นเพลงซ้ำ`;
                     }
@@ -11258,6 +11741,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         es.addEventListener('remote', (ev) => {
                             try { handlePartyHostRemoteEvent(JSON.parse(ev.data)); } catch (_) { }
                         });
+                        es.addEventListener('reaction', (ev) => {
+                            try { const r = JSON.parse(ev.data); spawnFloatingReaction(r.emoji, r.name); } catch (_) { }
+                        });
                         state.party.es = es;
                     } else {
                         // Serverless Online P2P Party Mode (WebRTC via PeerJS — works on Netlify, Vercel, GitHub Pages, Cloudflare Pages, or locally!)
@@ -11268,7 +11754,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         const p2pHost = createP2PPartyHost(
                             roomInitPayload,
                             (snap) => { state.party.snapshot = snap; renderPartyHostState(); },
-                            (msg) => handlePartyHostRemoteEvent(msg)
+                            (msg) => handlePartyHostRemoteEvent(msg),
+                            (ev) => spawnFloatingReaction(ev.emoji, ev.name)
                         );
                         const opened = await p2pHost.start();
                         state.party.transport = 'p2p';
@@ -11336,6 +11823,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 for (const [k, el] of Object.entries(map)) {
                     el.style.display = k === viewName ? 'block' : 'none';
                 }
+                if (dom.ppReactionBar) {
+                    dom.ppReactionBar.style.display = viewName === 'join' ? 'none' : 'flex';
+                }
                 renderMixSidebar();
             }
 
@@ -11345,6 +11835,15 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 dom.ppJoinError.textContent = '';
                 if (prefillCode) dom.ppCodeInput.value = prefillCode;
                 try {
+                    const savedSessRaw = sessionStorage.getItem(PARTY_SESSION_KEY);
+                    if (savedSessRaw) {
+                        const sess = JSON.parse(savedSessRaw);
+                        if (sess && sess.roomCode && (!prefillCode || prefillCode === sess.roomCode)) {
+                            if (!dom.ppCodeInput.value) dom.ppCodeInput.value = sess.roomCode;
+                            if (sess.playerId) state.party.playerId = sess.playerId;
+                            if (sess.playerName && !dom.ppNameInput.value) dom.ppNameInput.value = sess.playerName;
+                        }
+                    }
                     const savedName = localStorage.getItem('guessSong_partyName');
                     if (savedName && !dom.ppNameInput.value) dom.ppNameInput.value = savedName;
                 } catch (_) { }
@@ -11419,12 +11918,16 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 renderPartyPlayerState(nextSnap, prevSnap);
                             } catch (_) { }
                         });
+                        es.addEventListener('reaction', (ev) => {
+                            try { const r = JSON.parse(ev.data); spawnFloatingReaction(r.emoji, r.name); } catch (_) { }
+                        });
                         es.addEventListener('closed', (ev) => {
                             let reason = 'ห้องปาร์ตี้ถูกปิดแล้ว';
                             try { reason = JSON.parse(ev.data).reason || reason; } catch (_) { }
                             leavePartyPlayer(reason);
                         });
                         state.party.es = es;
+                        savePartySession();
                         renderPartyPlayerState(data.snapshot, null);
                     } else {
                         // Serverless Online P2P Join via WebRTC!
@@ -11447,6 +11950,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 state.party.snapshot = nextSnap;
                                 renderPartyPlayerState(nextSnap, prevSnap);
                             },
+                            onReaction: (ev) => spawnFloatingReaction(ev.emoji, ev.name),
+                            onDisconnected: () => attemptP2PAutoReconnect(),
                             onClosed: (reason) => leavePartyPlayer(reason)
                         });
                         await client.connect();
@@ -11466,6 +11971,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         state.party.playerCatalog = Array.isArray(data.catalog) ? data.catalog : [];
                         state.party.playerCatalogVersion = data.catalogVersion || 1;
                         state.party.snapshot = data.snapshot;
+                        state.party.lastSyncPlayId = 0;
+                        setReconnectBanner(false);
+                        savePartySession();
                         renderPartyPlayerState(data.snapshot, null);
                     }
                 } catch (err) {
@@ -11527,7 +12035,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     if (dom.ppVoteNextHint) {
                         dom.ppVoteNextHint.textContent = v.needed <= 1
                             ? 'กดปุ่มนี้เพื่อไปขั้นต่อไปได้ทันที'
-                            : `ครบครึ่งหนึ่ง (${v.needed} จาก ${v.total} คน) ไปขั้นต่อไปทันที`;
+                            : `ต้องกดอย่างน้อย ${v.needed} จาก ${v.total} คน จึงจะไปขั้นต่อไป`;
                     }
                 }
                 if (snap.status === 'reveal' && dom.ppRevealVoteNextBtn) {
@@ -11545,18 +12053,18 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     if (dom.ppRevealVoteNextHint) {
                         dom.ppRevealVoteNextHint.textContent = v.needed <= 1
                             ? 'กดปุ่มนี้เพื่อไปข้อถัดไปได้ทันที'
-                            : `ครบครึ่งหนึ่ง (${v.needed} จาก ${v.total} คน) ไปทันทีโดยไม่ต้องรอเครื่องกลาง`;
+                            : `ต้องกดอย่างน้อย ${v.needed} จาก ${v.total} คน จึงจะไปข้อถัดไป`;
                     }
                 }
             }
 
-            async function playPartyPlayerLocalClip(isReveal) {
+            async function playPartyPlayerLocalClip(isReveal, opts = {}) {
                 const snap = state.party.snapshot;
                 if (!snap) return;
                 const url = isReveal ? (snap.revealTrack && snap.revealTrack.previewUrl) : snap.currentPreviewUrl;
                 if (!url) return;
 
-                if (state.isAudioPlaying) {
+                if (!opts.isAutoSync && state.isAudioPlaying) {
                     stopAudio({ smooth: true });
                     if (dom.ppLocalPlayBtn) dom.ppLocalPlayBtn.textContent = '🎧 ฟังเครื่องนี้';
                     if (dom.ppRevealLocalPlayBtn) dom.ppRevealLocalPlayBtn.textContent = '🎧 ฟังเครื่องนี้';
@@ -11642,6 +12150,10 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
             function leavePartyPlayer(notice) {
                 stopPartyPlayerLocalAudio();
+                clearSyncCountdownUI(dom.ppSyncCountdown);
+                setReconnectBanner(false);
+                clearPartySession();
+                state.party.reconnecting = false;
                 if (state.party.es) { try { state.party.es.close(); } catch (_) { } state.party.es = null; }
                 if (state.party.p2pClient) { state.party.p2pClient.destroy(); state.party.p2pClient = null; }
                 state.party.role = 'solo';
@@ -12038,8 +12550,12 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
                 if (snap.status === 'lobby') {
                     stopPartyPlayerLocalAudio();
+                    clearSyncCountdownUI(dom.ppSyncCountdown);
                     showPartyPlayerView('lobby');
                     renderPartyPlayerBandsBar();
+                    if (dom.ppAudioUnlockCard) {
+                        dom.ppAudioUnlockCard.style.display = (snap.rules && snap.rules.remoteMode) ? 'flex' : 'none';
+                    }
                     dom.ppLobbyCode.textContent = snap.code;
                     dom.ppLobbyArtist.textContent = snap.artistName || 'รอเลือกศิลปิน';
                     dom.ppLobbyDiff.textContent = `ระดับ${DIFFICULTY_META[snap.difficulty || 'easy'].label}`;
@@ -12070,14 +12586,22 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const specialMult = (snap.currentSpecial === 'double' || snap.currentSpecial === 'speed') ? 2 : 1;
                     updatePotAndTimerUI(snap);
                     if (dom.ppListenBadge) {
-                        dom.ppListenBadge.textContent = isPot
-                            ? (snap.potMode === 'first' ? '🎰 แจ็คพอตกลาง • ⚡ คนแรกเหมาหมด!' : '🎰 แจ็คพอตกลาง • 👥 ถูกแบ่งกองกลาง!')
-                            : (isCoins
-                                ? '🔊 ฟังจากเครื่องกลาง • 🪙 ระบบเหรียญ (ถูกคูณ 2)'
-                                : (snap.scoringMode === 'first'
-                                    ? '🔊 ฟังจากเครื่องกลาง • ⚡ ใครตอบก่อนได้คะแนน!'
-                                    : '🔊 ฟังเสียงเพลงจากเครื่องกลาง'));
+                        const isRemote = Boolean(snap.rules && snap.rules.remoteMode);
+                        dom.ppListenBadge.textContent = isRemote
+                            ? '🌍 โหมดเล่นต่างบ้าน • เพลงเล่นพร้อมกันทุกเครื่อง!'
+                            : (isPot
+                                ? (snap.potMode === 'first' ? '🎰 แจ็คพอตกลาง • ⚡ คนแรกเหมาหมด!' : '🎰 แจ็คพอตกลาง • 👥 ถูกแบ่งกองกลาง!')
+                                : (isCoins
+                                    ? '🔊 ฟังจากเครื่องกลาง • 🪙 ระบบเหรียญ (ถูกคูณ 2)'
+                                    : (snap.scoringMode === 'first'
+                                        ? '🔊 ฟังจากเครื่องกลาง • ⚡ ใครตอบก่อนได้คะแนน!'
+                                        : '🔊 ฟังเสียงเพลงจากเครื่องกลาง')));
                     }
+                    if (dom.ppRemotePlayBtn) {
+                        const isRemote = Boolean(snap.rules && snap.rules.remoteMode);
+                        dom.ppRemotePlayBtn.textContent = isRemote ? '🌍 เล่นพร้อมกันทุกเครื่อง' : '🔊 เล่นเพลง (เครื่องกลาง)';
+                    }
+                    schedulePlayerSyncedPlayback(snap);
                     if (dom.ppSpecialBanner) {
                         if (snap.currentSpecial === 'speed') {
                             dom.ppSpecialBanner.style.display = 'flex';
@@ -12176,7 +12700,18 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 }
 
                 if (snap.status === 'reveal') {
-                    if (!prevSnap || prevSnap.status !== 'reveal') stopPartyPlayerLocalAudio();
+                    const justEnteredReveal = !prevSnap || prevSnap.status !== 'reveal';
+                    if (justEnteredReveal) {
+                        clearSyncCountdownUI(dom.ppSyncCountdown);
+                        stopPartyPlayerLocalAudio();
+                        if (snap.rules && snap.rules.remoteMode && snap.revealTrack && snap.revealTrack.previewUrl) {
+                            setTimeout(() => {
+                                if (state.party.snapshot && state.party.snapshot.status === 'reveal') {
+                                    playPartyPlayerLocalClip(true, { isAutoSync: true });
+                                }
+                            }, 180);
+                        }
+                    }
                     updatePotAndTimerUI(snap);
                     showPartyPlayerView('reveal');
                     const tr = snap.revealTrack || {};
@@ -12336,6 +12871,36 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 }
                 dom.partyCopyLinkMsg.textContent = ok ? 'คัดลอกลิงก์แล้ว! ส่งเข้ากลุ่มแชตได้เลย' : 'คัดลอกลิงก์จากกล่องด้านบนได้เลย';
             });
+
+            if (dom.partyShareLinkBtn) {
+                dom.partyShareLinkBtn.addEventListener('click', async () => {
+                    const url = dom.partyHostUrl.textContent;
+                    const code = state.party.roomCode || '';
+                    const shareText = `🎵 มาเล่นทายเพลง Half Sec กัน! ห้อง #${code}`;
+                    if (navigator.share && /^https?:\/\//i.test(url)) {
+                        try {
+                            await navigator.share({ title: 'Half Sec — เกมทายเพลง 0.5 วิ', text: shareText, url });
+                            dom.partyCopyLinkMsg.textContent = 'แชร์ลิงก์ห้องเรียบร้อย!';
+                            return;
+                        } catch (e) {
+                            if (e && e.name === 'AbortError') return;
+                        }
+                    }
+                    dom.partyCopyLinkBtn.click();
+                });
+            }
+
+            if (dom.ppAudioUnlockBtn) {
+                dom.ppAudioUnlockBtn.addEventListener('click', unlockPlayerAudioGesture);
+            }
+
+            if (dom.ppReactionBar) {
+                dom.ppReactionBar.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-react]');
+                    if (!btn) return;
+                    sendPartyReaction(btn.getAttribute('data-react'));
+                });
+            }
 
             dom.ppJoinBackBtn.addEventListener('click', () => showScreen('home'));
             dom.ppJoinSubmitBtn.addEventListener('click', joinPartyRoom);
@@ -12732,7 +13297,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     enableSpecial: savedRulesObj.enableSpecial !== false,
                     enableStreak: savedRulesObj.enableStreak !== false,
                     enableAudioFade: savedRulesObj.enableAudioFade !== false,
-                    autoAdvanceWrong: savedRulesObj.autoAdvanceWrong !== false
+                    autoAdvanceWrong: savedRulesObj.autoAdvanceWrong !== false,
+                    remoteMode: Boolean(savedRulesObj.remoteMode)
                 };
                 syncRulesUI();
             } else if (initialClassic) {
