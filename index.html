@@ -8,7 +8,8 @@
     <meta name="description"
         content="Half Sec — เกมทายเพลงจากท่อนสั้น 0.5 วินาที เล่นเดี่ยวหรือเปิดห้องปาร์ตี้ออนไลน์กับเพื่อนได้ทันที พร้อมธีมสีอัตโนมัติตามปกอัลบั้ม">
     <meta property="og:title" content="Half Sec — เกมทายเพลง 0.5 วิ">
-    <meta property="og:description" content="ฟังท่อนสั้น 0.5 วิ แล้วทายชื่อเพลงให้ไวที่สุด! เล่นเดี่ยวหรือเปิดห้องปาร์ตี้ออนไลน์สแกน QR ตอบบนมือถือได้เลย">
+    <meta property="og:description"
+        content="ฟังท่อนสั้น 0.5 วิ แล้วทายชื่อเพลงให้ไวที่สุด! เล่นเดี่ยวหรือเปิดห้องปาร์ตี้ออนไลน์สแกน QR ตอบบนมือถือได้เลย">
     <meta property="og:type" content="website">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23cf3324'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23fbf2d9' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fbf2d9'/%3E%3C/svg%3E">
@@ -2291,8 +2292,15 @@
         }
 
         @keyframes specialPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.025); }
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.025);
+            }
         }
 
         .streak-pill {
@@ -3338,7 +3346,8 @@
         /* =====================================================================
          * MUSIC SOURCE SELECTOR, 4-CHOICE MODE, CUSTOM RULES & MOBILE ANTI-JUMP
          * ===================================================================== */
-        html, body {
+        html,
+        body {
             min-height: 100dvh;
             overflow-anchor: none;
             overscroll-behavior-y: contain;
@@ -3804,10 +3813,14 @@
 
                 <div class="card">
                     <div class="source-tabs" role="tablist" aria-label="เลือกแหล่งดึงเพลง">
-                        <button type="button" class="source-tab active" data-source-tab="artist" role="tab" aria-selected="true">🎤 ค้นหาศิลปิน</button>
-                        <button type="button" class="source-tab" data-source-tab="era" role="tab" aria-selected="false">🕰️ ฮิตตามยุค</button>
-                        <button type="button" class="source-tab" data-source-tab="apple" role="tab" aria-selected="false">🔗 ลิงก์เพลง</button>
-                        <button type="button" class="source-tab" data-source-tab="paste" role="tab" aria-selected="false">📋 วางรายชื่อ</button>
+                        <button type="button" class="source-tab active" data-source-tab="artist" role="tab"
+                            aria-selected="true">🎤 ค้นหาศิลปิน</button>
+                        <button type="button" class="source-tab" data-source-tab="era" role="tab"
+                            aria-selected="false">🕰️ ฮิตตามยุค</button>
+                        <button type="button" class="source-tab" data-source-tab="apple" role="tab"
+                            aria-selected="false">🔗 ลิงก์เพลง</button>
+                        <button type="button" class="source-tab" data-source-tab="paste" role="tab"
+                            aria-selected="false">📋 วางรายชื่อ</button>
                     </div>
 
                     <!-- Source 1: Artist Search -->
@@ -3835,7 +3848,8 @@
                         <div class="quick-picks" aria-label="ศิลปินแนะนำ">
                             <span class="quick-picks-label">ลองค้นหา:</span>
                             <button type="button" class="chip" data-quick-artist="Bodyslam">Bodyslam</button>
-                            <button type="button" class="chip" data-quick-artist="Three Man Down">Three Man Down</button>
+                            <button type="button" class="chip" data-quick-artist="Three Man Down">Three Man
+                                Down</button>
                             <button type="button" class="chip" data-quick-artist="Tilly Birds">Tilly Birds</button>
                             <button type="button" class="chip" data-quick-artist="BOWKYLION">BOWKYLION</button>
                             <button type="button" class="chip" data-quick-artist="ปาล์มมี่">ปาล์มมี่</button>
@@ -3851,50 +3865,67 @@
                         </div>
 
                         <div id="artist-search-status"></div>
-                        <div id="artist-results" class="artist-results" role="listbox" aria-label="รายชื่อศิลปินที่ค้นพบ">
+                        <div id="artist-results" class="artist-results" role="listbox"
+                            aria-label="รายชื่อศิลปินที่ค้นพบ">
                         </div>
                     </div>
 
                     <!-- Source 2: Era Hits -->
                     <div id="source-pane-era" class="source-pane" role="tabpanel">
-                        <label class="search-label">รวมเพลงฮิตไทยตามยุคสมัย (ดึงจาก iTunes Search API + กรองตามปีที่ปล่อย)</label>
+                        <label class="search-label">รวมเพลงฮิตไทยตามยุคสมัย (ดึงจาก iTunes Search API +
+                            กรองตามปีที่ปล่อย)</label>
                         <div id="era-hits-grid" class="era-grid"></div>
                         <div class="era-footer-row">
                             <span>⚡ เก็บแคชลงเครื่องอัตโนมัติ (24 ชม.) ครั้งถัดไปโหลดไวทันที</span>
-                            <button type="button" id="clear-era-cache-btn" class="btn btn-ghost" style="padding:4px 10px; font-size:0.76rem;">🔄 รีเฟรชแคชยุคเพลง</button>
+                            <button type="button" id="clear-era-cache-btn" class="btn btn-ghost"
+                                style="padding:4px 10px; font-size:0.76rem;">🔄 รีเฟรชแคชยุคเพลง</button>
                         </div>
                     </div>
 
                     <!-- Source 3: Apple Music & Spotify URL Import -->
                     <div id="source-pane-apple" class="source-pane" role="tabpanel">
-                        <label class="search-label" for="apple-url-input">วางลิงก์ Spotify หรือ Apple Music (อัลบั้ม / ศิลปิน)</label>
+                        <label class="search-label" for="apple-url-input">วางลิงก์ Spotify หรือ Apple Music (อัลบั้ม /
+                            ศิลปิน)</label>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                            <input type="url" id="apple-url-input" class="text-input" style="flex:1; min-width:220px; padding:12px 14px;"
-                                placeholder="https://open.spotify.com/album/... หรือ https://music.apple.com/th/album/..." autocomplete="off" spellcheck="false">
-                            <button type="button" id="apple-import-btn" class="btn btn-primary" style="padding:12px 18px;">📥 ดึงเพลง</button>
+                            <input type="url" id="apple-url-input" class="text-input"
+                                style="flex:1; min-width:220px; padding:12px 14px;"
+                                placeholder="https://open.spotify.com/album/... หรือ https://music.apple.com/th/album/..."
+                                autocomplete="off" spellcheck="false">
+                            <button type="button" id="apple-import-btn" class="btn btn-primary"
+                                style="padding:12px 18px;">📥 ดึงเพลง</button>
                         </div>
                         <div id="apple-import-status"></div>
                         <div class="source-hint-box">
-                            🎧 <strong>Spotify</strong>: รองรับลิงก์ <strong>อัลบั้ม (Album)</strong> และ <strong>ศิลปิน (Artist)</strong> ทันที! ส่วน <strong>เพลย์ลิสต์ Spotify</strong> แค่เปิดในแอป Spotify บนคอม กด <code>Cmd+A</code> → <code>Cmd+C</code> แล้วแปะลงแท็บ <strong>📋 วางรายชื่อ</strong> ได้เลย<br>
-                            🍎 <strong>Apple Music</strong>: รองรับลิงก์อัลบั้มและศิลปินที่มีเลข ID ท้ายลิงก์ เช่น <code>.../album/.../1440857781</code>
+                            🎧 <strong>Spotify</strong>: รองรับลิงก์ <strong>อัลบั้ม (Album)</strong> และ <strong>ศิลปิน
+                                (Artist)</strong> ทันที! ส่วน <strong>เพลย์ลิสต์ Spotify</strong> แค่เปิดในแอป Spotify
+                            บนคอม กด <code>Cmd+A</code> → <code>Cmd+C</code> แล้วแปะลงแท็บ <strong>📋
+                                วางรายชื่อ</strong> ได้เลย<br>
+                            🍎 <strong>Apple Music</strong>: รองรับลิงก์อัลบั้มและศิลปินที่มีเลข ID ท้ายลิงก์ เช่น
+                            <code>.../album/.../1440857781</code>
                         </div>
                     </div>
 
                     <!-- Source 4: Paste Song List (Text or Spotify Track URLs) -->
                     <div id="source-pane-paste" class="source-pane" role="tabpanel">
-                        <label class="search-label" for="paste-songs-textarea">วางรายชื่อเพลง หรือก๊อปเพลงจากเพลย์ลิสต์ Spotify (Cmd+A → Cmd+C)</label>
+                        <label class="search-label" for="paste-songs-textarea">วางรายชื่อเพลง หรือก๊อปเพลงจากเพลย์ลิสต์
+                            Spotify (Cmd+A → Cmd+C)</label>
                         <textarea id="paste-songs-textarea" class="paste-textarea" placeholder="วางชื่อเพลงทีละบรรทัด หรือวางลิงก์เพลงจาก Spotify ก็ได้ เช่น:
 ฝนตกไหม - Three Man Down [Official MV]
 คิด(แต่ไม่)ถึง - Tilly Birds (Lyrics)
 https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 ซ่อนกลิ่น - ปาล์มมี่ (Official Audio)"></textarea>
                         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-                            <button type="button" id="paste-import-btn" class="btn btn-primary" style="flex:1;">🔍 ค้นหาและสร้างลิสต์เพลง</button>
-                            <button type="button" id="paste-clear-btn" class="btn btn-ghost" style="padding:11px 14px;">ล้างข้อความ</button>
+                            <button type="button" id="paste-import-btn" class="btn btn-primary" style="flex:1;">🔍
+                                ค้นหาและสร้างลิสต์เพลง</button>
+                            <button type="button" id="paste-clear-btn" class="btn btn-ghost"
+                                style="padding:11px 14px;">ล้างข้อความ</button>
                         </div>
                         <div id="paste-import-status"></div>
                         <div class="source-hint-box">
-                            ✨ รองรับทั้ง <strong>ลิงก์เพลง Spotify</strong> (จาก <code>Cmd+A</code> → <code>Cmd+C</code> ในเพลย์ลิสต์ Spotify บนคอม) และ <strong>ชื่อเพลง - ศิลปิน</strong> โดยระบบจะลบคำในวงเล็บเช่น <code>[Official MV]</code>, <code>(Lyrics)</code> ออกให้อัตโนมัติแล้วจับคู่เสียงจาก iTunes (แนะนำ 5–50 เพลง)
+                            ✨ รองรับทั้ง <strong>ลิงก์เพลง Spotify</strong> (จาก <code>Cmd+A</code> → <code>Cmd+C</code>
+                            ในเพลย์ลิสต์ Spotify บนคอม) และ <strong>ชื่อเพลง - ศิลปิน</strong> โดยระบบจะลบคำในวงเล็บเช่น
+                            <code>[Official MV]</code>, <code>(Lyrics)</code> ออกให้อัตโนมัติแล้วจับคู่เสียงจาก iTunes
+                            (แนะนำ 5–50 เพลง)
                         </div>
                     </div>
                 </div>
@@ -3958,7 +3989,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 <div class="party-join-banner" aria-label="โหมดปาร์ตี้ออนไลน์">
                     <div class="party-join-banner-text">
                         <div class="party-join-banner-title">🎉 โหมดปาร์ตี้ออนไลน์ (ฟังเครื่องกลาง • ตอบในมือถือ)</div>
-                        <div class="party-join-banner-sub">เล่นข้ามเน็ตได้ทุกที่ ไม่ต้องเปิดเซิร์ฟเวอร์! มีเลขห้อง 4 หลักแล้ว? กดเข้าร่วมเพื่อตอบจากเครื่องนี้ได้เลย</div>
+                        <div class="party-join-banner-sub">เล่นข้ามเน็ตได้ทุกที่ ไม่ต้องเปิดเซิร์ฟเวอร์! มีเลขห้อง 4
+                            หลักแล้ว? กดเข้าร่วมเพื่อตอบจากเครื่องนี้ได้เลย</div>
                     </div>
                     <button type="button" id="home-party-join-btn" class="btn btn-secondary"
                         style="padding:10px 16px; font-size:0.9rem;">
@@ -4078,39 +4110,46 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         <div class="rules-custom-card" aria-label="ปรับแต่งกติกาเกม">
                             <div class="rules-presets-row">
                                 <button type="button" class="rule-preset-btn" data-rule-preset="full">✨ จัดเต็ม</button>
-                                <button type="button" class="rule-preset-btn" data-rule-preset="choices">🎲 4 ช้อยส์ชิลล์ๆ</button>
-                                <button type="button" class="rule-preset-btn" data-rule-preset="classic">🏛️ ดั้งเดิม (คลาสสิก)</button>
+                                <button type="button" class="rule-preset-btn" data-rule-preset="choices">🎲 4
+                                    ช้อยส์ชิลล์ๆ</button>
+                                <button type="button" class="rule-preset-btn" data-rule-preset="classic">🏛️ ดั้งเดิม
+                                    (คลาสสิก)</button>
                             </div>
                             <div class="rules-toggles-grid">
-                                <button type="button" class="rule-toggle-btn" data-rule-toggle="choiceMode" role="switch" aria-checked="false">
+                                <button type="button" class="rule-toggle-btn" data-rule-toggle="choiceMode"
+                                    role="switch" aria-checked="false">
                                     <span class="rule-toggle-info">
                                         <span class="rule-toggle-title">🎲 โหมด 4 ช้อยส์</span>
                                         <span class="rule-toggle-sub">เปิด = มี 4 ตัวเลือกทุกข้อ • ปิด = พิมพ์ตอบ</span>
                                     </span>
                                     <span class="rule-toggle-pill">ปิด</span>
                                 </button>
-                                <button type="button" class="rule-toggle-btn" data-rule-toggle="allowMidgameChoices" role="switch" aria-checked="false">
+                                <button type="button" class="rule-toggle-btn" data-rule-toggle="allowMidgameChoices"
+                                    role="switch" aria-checked="false">
                                     <span class="rule-toggle-info">
                                         <span class="rule-toggle-title">🆘 ปุ่มเปิดช้อยส์กลางเกม</span>
                                         <span class="rule-toggle-sub">อนุญาตให้กดขอเปิด 4 ช้อยส์ถ้านึกไม่ออก</span>
                                     </span>
                                     <span class="rule-toggle-pill">ปิด</span>
                                 </button>
-                                <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableItems" role="switch" aria-checked="true">
+                                <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableItems"
+                                    role="switch" aria-checked="true">
                                     <span class="rule-toggle-info">
                                         <span class="rule-toggle-title">🎒 ไอเทมและคำใบ้</span>
                                         <span class="rule-toggle-sub">ใบ้ชื่อวง • 50/50 • ตัวแรก • โล่กันพลาด</span>
                                     </span>
                                     <span class="rule-toggle-pill">เปิด</span>
                                 </button>
-                                <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableSpecial" role="switch" aria-checked="true">
+                                <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableSpecial"
+                                    role="switch" aria-checked="true">
                                     <span class="rule-toggle-info">
                                         <span class="rule-toggle-title">⚡ ข้อพิเศษ x2 / สปีด</span>
                                         <span class="rule-toggle-sub">สุ่มข้อคะแนนคูณ 2 และเร่งความเร็ว</span>
                                     </span>
                                     <span class="rule-toggle-pill">เปิด</span>
                                 </button>
-                                <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableStreak" role="switch" aria-checked="true">
+                                <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableStreak"
+                                    role="switch" aria-checked="true">
                                     <span class="rule-toggle-info">
                                         <span class="rule-toggle-title">🔥 โบนัสสตรีคต่อเนื่อง</span>
                                         <span class="rule-toggle-sub">ตอบถูกติดกันได้คะแนนโบนัสเพิ่ม</span>
@@ -4189,7 +4228,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     </div>
                     <div class="hud-stats">
                         <div class="hud-pill">ข้อ <span id="hud-q-num">1</span>/<span id="hud-q-total">10</span></div>
-                        <div class="hud-pill" id="hud-streak-pill" style="display:none; background:rgba(245,158,11,0.16); color:#d97706;">🔥 x<span id="hud-streak-num">0</span></div>
+                        <div class="hud-pill" id="hud-streak-pill"
+                            style="display:none; background:rgba(245,158,11,0.16); color:#d97706;">🔥 x<span
+                                id="hud-streak-num">0</span></div>
                         <div class="hud-pill" id="hud-score-pill">คะแนน <span id="hud-score">0</span></div>
                     </div>
                 </div>
@@ -4268,31 +4309,37 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
                     <div class="answer-area" id="solo-answer-area">
                         <div id="solo-items-bar" class="items-bar" aria-label="ไอเทมตัวช่วย">
-                            <button type="button" class="item-btn" data-solo-item="artistHint">🎤 ใบ้ชื่อวง (<span id="solo-item-artist">3</span>)</button>
-                            <button type="button" class="item-btn" data-solo-item="fiftyFifty">✂️ 50/50 (<span id="solo-item-fifty">2</span>)</button>
-                            <button type="button" class="item-btn" data-solo-item="letterHint">💡 ใบ้ตัวแรก (<span id="solo-item-letter">2</span>)</button>
-                            <button type="button" class="item-btn" data-solo-item="shield">🛡️ กันพลาด (<span id="solo-item-shield">2</span>)</button>
+                            <button type="button" class="item-btn" data-solo-item="artistHint">🎤 ใบ้ชื่อวง (<span
+                                    id="solo-item-artist">3</span>)</button>
+                            <button type="button" class="item-btn" data-solo-item="fiftyFifty">✂️ 50/50 (<span
+                                    id="solo-item-fifty">2</span>)</button>
+                            <button type="button" class="item-btn" data-solo-item="letterHint">💡 ใบ้ตัวแรก (<span
+                                    id="solo-item-letter">2</span>)</button>
+                            <button type="button" class="item-btn" data-solo-item="shield">🛡️ กันพลาด (<span
+                                    id="solo-item-shield">2</span>)</button>
                         </div>
                         <div id="solo-hint-boxes" class="hint-boxes"></div>
-                        <div id="solo-choices-grid" class="choices-grid" style="display:none;" aria-label="ตัวเลือก 4 ช้อยส์"></div>
+                        <div id="solo-choices-grid" class="choices-grid" style="display:none;"
+                            aria-label="ตัวเลือก 4 ช้อยส์"></div>
                         <div id="solo-text-answer-wrap">
-                        <div class="answer-helper-bar">
-                            <button type="button" id="game-helper-toggle" class="inline-helper-btn is-on"
-                                role="switch" aria-checked="true">
-                                <span class="switch-track" aria-hidden="true"><span
-                                        class="switch-thumb"></span></span>
-                                <span id="game-helper-label">ตัวช่วยรายชื่อเพลงทั้งหมด: เปิด</span>
-                                <kbd class="kbd-hint">H</kbd>
-                            </button>
-                            <button type="button" id="solo-quick-submit-toggle" class="quick-toggle-btn is-on"
-                                role="switch" aria-checked="true" title="เปิดแล้วกดชื่อเพลงหรือกด Enter จะส่งคำตอบทันที">
-                                ⚡ กดแล้วส่งเลย: เปิด
-                            </button>
-                            <button type="button" id="solo-open-choices-btn" class="open-choices-btn"
-                                title="นึกชื่อเพลงไม่ออก? กดเพื่อเปิด 4 ช้อยส์เฉพาะข้อนี้">
-                                🎲 เปิด 4 ช้อยส์
-                            </button>
-                            <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
+                            <div class="answer-helper-bar">
+                                <button type="button" id="game-helper-toggle" class="inline-helper-btn is-on"
+                                    role="switch" aria-checked="true">
+                                    <span class="switch-track" aria-hidden="true"><span
+                                            class="switch-thumb"></span></span>
+                                    <span id="game-helper-label">ตัวช่วยรายชื่อเพลงทั้งหมด: เปิด</span>
+                                    <kbd class="kbd-hint">H</kbd>
+                                </button>
+                                <button type="button" id="solo-quick-submit-toggle" class="quick-toggle-btn is-on"
+                                    role="switch" aria-checked="true"
+                                    title="เปิดแล้วกดชื่อเพลงหรือกด Enter จะส่งคำตอบทันที">
+                                    ⚡ กดแล้วส่งเลย: เปิด
+                                </button>
+                                <button type="button" id="solo-open-choices-btn" class="open-choices-btn"
+                                    title="นึกชื่อเพลงไม่ออก? กดเพื่อเปิด 4 ช้อยส์เฉพาะข้อนี้">
+                                    🎲 เปิด 4 ช้อยส์
+                                </button>
+                                <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
                                     <span class="helper-count-hint" id="helper-count-hint"></span>
                                     <button type="button" id="inline-replay-btn" class="inline-replay-btn"
                                         title="ฟังท่อนเพลงอีกครั้งขณะพิมพ์ (Shift + Space)"
@@ -4326,77 +4373,77 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                         class="kbd-hint">Enter</kbd></button>
                             </div>
                         </div>
-                        </div>
-
-                        <div class="guess-actions">
-                            <button type="button" id="unlock-more-btn" class="btn btn-secondary">ขอฟังเพิ่ม (1 วิ) <kbd
-                                    class="kbd-hint">→</kbd></button>
-                            <button type="button" id="skip-song-btn" class="btn btn-ghost">ข้ามเพลงนี้ ดูเฉลยเลย <kbd
-                                    class="kbd-hint">S</kbd></button>
-                        </div>
                     </div>
 
-                    <div id="game-reveal-card" class="card" style="display:none;">
-                        <div id="reveal-banner" class="reveal-banner won">
-                            <div id="reveal-banner-title">ถูกต้อง! +100 คะแนน</div>
-                            <div id="reveal-banner-sub" class="reveal-banner-sub">ตอบได้ภายใน 0.5 วินาที</div>
+                    <div class="guess-actions">
+                        <button type="button" id="unlock-more-btn" class="btn btn-secondary">ขอฟังเพิ่ม (1 วิ) <kbd
+                                class="kbd-hint">→</kbd></button>
+                        <button type="button" id="skip-song-btn" class="btn btn-ghost">ข้ามเพลงนี้ ดูเฉลยเลย <kbd
+                                class="kbd-hint">S</kbd></button>
+                    </div>
+                </div>
+
+                <div id="game-reveal-card" class="card" style="display:none;">
+                    <div id="reveal-banner" class="reveal-banner won">
+                        <div id="reveal-banner-title">ถูกต้อง! +100 คะแนน</div>
+                        <div id="reveal-banner-sub" class="reveal-banner-sub">ตอบได้ภายใน 0.5 วินาที</div>
+                    </div>
+
+                    <div class="reveal-song-card">
+                        <div class="reveal-cover-wrap">
+                            <img id="reveal-cover" class="reveal-cover" alt="ปกอัลบั้มของเพลงเฉลย">
                         </div>
 
-                        <div class="reveal-song-card">
-                            <div class="reveal-cover-wrap">
-                                <img id="reveal-cover" class="reveal-cover" alt="ปกอัลบั้มของเพลงเฉลย">
-                            </div>
+                        <div>
+                            <h2 class="reveal-title" id="reveal-title"></h2>
+                            <p class="reveal-alt-title" id="reveal-alt-title" style="display:none;"></p>
+                            <p class="reveal-album" id="reveal-album"></p>
+                        </div>
 
-                            <div>
-                                <h2 class="reveal-title" id="reveal-title"></h2>
-                                <p class="reveal-alt-title" id="reveal-alt-title" style="display:none;"></p>
-                                <p class="reveal-album" id="reveal-album"></p>
-                            </div>
-
-                            <div class="reveal-audio-bar">
-                                <button type="button" id="reveal-play-btn" class="mini-play-btn"
-                                    aria-label="เล่นหรือหยุดเพลงตัวอย่าง">
-                                    <svg id="reveal-play-icon" viewBox="0 0 24 24" fill="currentColor">
-                                        <rect x="6" y="5" width="4" height="14" rx="1"></rect>
-                                        <rect x="14" y="5" width="4" height="14" rx="1"></rect>
-                                    </svg>
-                                </button>
-                                <div class="reveal-progress-wrap">
-                                    <div class="reveal-progress-track">
-                                        <div class="reveal-progress-fill" id="reveal-progress-fill"></div>
-                                    </div>
-                                    <div class="reveal-time-row">
-                                        <span id="reveal-time-cur">0:00</span>
-                                        <span>เพลงตัวอย่าง 30 วิ</span>
-                                        <span id="reveal-time-dur">0:30</span>
-                                    </div>
+                        <div class="reveal-audio-bar">
+                            <button type="button" id="reveal-play-btn" class="mini-play-btn"
+                                aria-label="เล่นหรือหยุดเพลงตัวอย่าง">
+                                <svg id="reveal-play-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+                                    <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+                                </svg>
+                            </button>
+                            <div class="reveal-progress-wrap">
+                                <div class="reveal-progress-track">
+                                    <div class="reveal-progress-fill" id="reveal-progress-fill"></div>
+                                </div>
+                                <div class="reveal-time-row">
+                                    <span id="reveal-time-cur">0:00</span>
+                                    <span>เพลงตัวอย่าง 30 วิ</span>
+                                    <span id="reveal-time-dur">0:30</span>
                                 </div>
                             </div>
+                        </div>
 
-                            <div id="party-host-reveal-board" class="party-board" style="display:none;">
-                                <h3 class="section-title" style="margin-bottom:8px;">ตารางคะแนนล่าสุด</h3>
-                                <div id="party-host-reveal-list" class="party-roster" style="margin-bottom:0;"></div>
-                            </div>
+                        <div id="party-host-reveal-board" class="party-board" style="display:none;">
+                            <h3 class="section-title" style="margin-bottom:8px;">ตารางคะแนนล่าสุด</h3>
+                            <div id="party-host-reveal-list" class="party-roster" style="margin-bottom:0;"></div>
+                        </div>
 
-                            <div class="reveal-actions">
-                                <button type="button" id="next-question-btn" class="btn btn-primary btn-full">เพลงถัดไป
-                                    →
-                                    <kbd class="kbd-hint">Enter</kbd></button>
-                                <a id="apple-music-link" class="btn btn-secondary btn-full" href="#" target="_blank"
-                                    rel="noopener noreferrer">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
-                                        aria-hidden="true">
-                                        <path d="M9 18V5l12-2v13"></path>
-                                        <circle cx="6" cy="18" r="3"></circle>
-                                        <circle cx="18" cy="16" r="3"></circle>
-                                    </svg>
-                                    ฟังเต็มเพลงใน Apple Music ↗
-                                    <kbd class="kbd-hint">O</kbd>
-                                </a>
-                            </div>
+                        <div class="reveal-actions">
+                            <button type="button" id="next-question-btn" class="btn btn-primary btn-full">เพลงถัดไป
+                                →
+                                <kbd class="kbd-hint">Enter</kbd></button>
+                            <a id="apple-music-link" class="btn btn-secondary btn-full" href="#" target="_blank"
+                                rel="noopener noreferrer">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M9 18V5l12-2v13"></path>
+                                    <circle cx="6" cy="18" r="3"></circle>
+                                    <circle cx="18" cy="16" r="3"></circle>
+                                </svg>
+                                ฟังเต็มเพลงใน Apple Music ↗
+                                <kbd class="kbd-hint">O</kbd>
+                            </a>
                         </div>
                     </div>
+                </div>
             </section>
 
             <section id="screen-summary" class="screen" aria-label="สรุปผลคะแนน">
@@ -4478,46 +4525,54 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     <div class="rules-custom-card" aria-label="ปรับแต่งกติกาห้องปาร์ตี้">
                         <div class="rules-presets-row">
                             <button type="button" class="rule-preset-btn" data-rule-preset="full">✨ จัดเต็ม</button>
-                            <button type="button" class="rule-preset-btn" data-rule-preset="choices">🎲 4 ช้อยส์ (ไม่เดิมพัน)</button>
-                            <button type="button" class="rule-preset-btn" data-rule-preset="classic">🏛️ ดั้งเดิม (คลาสสิก)</button>
+                            <button type="button" class="rule-preset-btn" data-rule-preset="choices">🎲 4 ช้อยส์
+                                (ไม่เดิมพัน)</button>
+                            <button type="button" class="rule-preset-btn" data-rule-preset="classic">🏛️ ดั้งเดิม
+                                (คลาสสิก)</button>
                         </div>
                         <div class="rules-toggles-grid">
-                            <button type="button" class="rule-toggle-btn" data-rule-toggle="choiceMode" role="switch" aria-checked="false">
+                            <button type="button" class="rule-toggle-btn" data-rule-toggle="choiceMode" role="switch"
+                                aria-checked="false">
                                 <span class="rule-toggle-info">
                                     <span class="rule-toggle-title">🎲 โหมด 4 ช้อยส์</span>
                                     <span class="rule-toggle-sub">เปิด = มี 4 ตัวเลือกทุกข้อ • ปิด = พิมพ์ตอบ</span>
                                 </span>
                                 <span class="rule-toggle-pill">ปิด</span>
                             </button>
-                            <button type="button" class="rule-toggle-btn" data-rule-toggle="allowMidgameChoices" role="switch" aria-checked="false">
+                            <button type="button" class="rule-toggle-btn" data-rule-toggle="allowMidgameChoices"
+                                role="switch" aria-checked="false">
                                 <span class="rule-toggle-info">
                                     <span class="rule-toggle-title">🆘 ปุ่มเปิดช้อยส์กลางเกม</span>
                                     <span class="rule-toggle-sub">อนุญาตให้กดขอเปิด 4 ช้อยส์ถ้านึกไม่ออก</span>
                                 </span>
                                 <span class="rule-toggle-pill">ปิด</span>
                             </button>
-                            <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableItems" role="switch" aria-checked="true">
+                            <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableItems"
+                                role="switch" aria-checked="true">
                                 <span class="rule-toggle-info">
                                     <span class="rule-toggle-title">🎒 ไอเทมและคำใบ้</span>
                                     <span class="rule-toggle-sub">ใบ้ชื่อวง • 50/50 • ตัวแรก • โล่กันพลาด</span>
                                 </span>
                                 <span class="rule-toggle-pill">เปิด</span>
                             </button>
-                            <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableSpecial" role="switch" aria-checked="true">
+                            <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableSpecial"
+                                role="switch" aria-checked="true">
                                 <span class="rule-toggle-info">
                                     <span class="rule-toggle-title">⚡ ข้อพิเศษ x2 / สปีด</span>
                                     <span class="rule-toggle-sub">สุ่มข้อคูณ 2 และเร่งสปีดเพลง</span>
                                 </span>
                                 <span class="rule-toggle-pill">เปิด</span>
                             </button>
-                            <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableStreak" role="switch" aria-checked="true">
+                            <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableStreak"
+                                role="switch" aria-checked="true">
                                 <span class="rule-toggle-info">
                                     <span class="rule-toggle-title">🔥 โบนัสสตรีคต่อเนื่อง</span>
                                     <span class="rule-toggle-sub">ตอบถูกติดกันได้แต้ม/เหรียญโบนัส</span>
                                 </span>
                                 <span class="rule-toggle-pill">เปิด</span>
                             </button>
-                            <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="autoAdvanceWrong" role="switch" aria-checked="true" style="grid-column: 1 / -1;">
+                            <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="autoAdvanceWrong"
+                                role="switch" aria-checked="true" style="grid-column: 1 / -1;">
                                 <span class="rule-toggle-info">
                                     <span class="rule-toggle-title">⏩ ตอบผิดครบทุกคน เลื่อนขั้นอัตโนมัติ</span>
                                     <span class="rule-toggle-sub">ไม่ต้องรอโฮสต์กดขอฟังเพิ่มเมื่อทุกคนพลาดท่อนนี้</span>
@@ -4528,7 +4583,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     </div>
 
                     <h3 class="section-title">กติกาคิดคะแนน</h3>
-                    <div class="party-mode-grid" id="party-mode-grid" role="radiogroup" aria-label="กติกาคิดคะแนนปาร์ตี้">
+                    <div class="party-mode-grid" id="party-mode-grid" role="radiogroup"
+                        aria-label="กติกาคิดคะแนนปาร์ตี้">
                         <button type="button" class="party-mode-btn selected" data-party-mode="first" role="radio"
                             aria-checked="true">
                             <div class="party-mode-title">⚡ ชิงตอบคนแรก</div>
@@ -4539,10 +4595,11 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                             <div class="party-mode-title">👥 ตอบถูกได้ทุกคน</div>
                             <div class="party-mode-desc">ทุกคนที่ตอบถูกได้คะแนนตามเวลาที่ตอบได้</div>
                         </button>
-                        <button type="button" class="party-mode-btn" id="party-mode-coins-btn" data-party-mode="coins" role="radio"
-                            aria-checked="false">
+                        <button type="button" class="party-mode-btn" id="party-mode-coins-btn" data-party-mode="coins"
+                            role="radio" aria-checked="false">
                             <div class="party-mode-title">🪙 ระบบเหรียญเดิมพัน</div>
-                            <div class="party-mode-desc">เริ่มคนละ 100 🪙 ลงเหรียญตอบ ถูกคูณ 2 ผิดเสีย หรือกดข้ามได้</div>
+                            <div class="party-mode-desc">เริ่มคนละ 100 🪙 ลงเหรียญตอบ ถูกคูณ 2 ผิดเสีย หรือกดข้ามได้
+                            </div>
                         </button>
                     </div>
 
@@ -4553,9 +4610,12 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 <span class="party-extra-sub">ลงกองกลางข้อละ 10🪙 + เหรียญตอบผิดเข้ากองกลาง</span>
                             </div>
                             <div class="seg-pills" role="radiogroup" aria-label="โหมดแจ็คพอตกลาง">
-                                <button type="button" class="seg-pill-btn selected" data-pot-mode="off" role="radio" aria-checked="true">ปิด</button>
-                                <button type="button" class="seg-pill-btn" data-pot-mode="first" role="radio" aria-checked="false">⚡ คนแรกเหมาหมด</button>
-                                <button type="button" class="seg-pill-btn" data-pot-mode="split" role="radio" aria-checked="false">👥 ถูกแบ่งกองกลาง</button>
+                                <button type="button" class="seg-pill-btn selected" data-pot-mode="off" role="radio"
+                                    aria-checked="true">ปิด</button>
+                                <button type="button" class="seg-pill-btn" data-pot-mode="first" role="radio"
+                                    aria-checked="false">⚡ คนแรกเหมาหมด</button>
+                                <button type="button" class="seg-pill-btn" data-pot-mode="split" role="radio"
+                                    aria-checked="false">👥 ถูกแบ่งกองกลาง</button>
                             </div>
                         </div>
                         <div class="party-extra-row">
@@ -4564,19 +4624,25 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 <span class="party-extra-sub">หมดเวลาเลื่อนขั้น / เฉลยอัตโนมัติ</span>
                             </div>
                             <div class="seg-pills" role="radiogroup" aria-label="เวลานับถอยหลังต่อท่อน">
-                                <button type="button" class="seg-pill-btn selected" data-stage-timer="0" role="radio" aria-checked="true">ปิด</button>
-                                <button type="button" class="seg-pill-btn" data-stage-timer="10" role="radio" aria-checked="false">10 วิ</button>
-                                <button type="button" class="seg-pill-btn" data-stage-timer="15" role="radio" aria-checked="false">15 วิ</button>
-                                <button type="button" class="seg-pill-btn" data-stage-timer="20" role="radio" aria-checked="false">20 วิ</button>
+                                <button type="button" class="seg-pill-btn selected" data-stage-timer="0" role="radio"
+                                    aria-checked="true">ปิด</button>
+                                <button type="button" class="seg-pill-btn" data-stage-timer="10" role="radio"
+                                    aria-checked="false">10 วิ</button>
+                                <button type="button" class="seg-pill-btn" data-stage-timer="15" role="radio"
+                                    aria-checked="false">15 วิ</button>
+                                <button type="button" class="seg-pill-btn" data-stage-timer="20" role="radio"
+                                    aria-checked="false">20 วิ</button>
                             </div>
                         </div>
                     </div>
 
                     <div class="party-code-hero">
                         <div style="margin-bottom:8px;">
-                            <span class="meta-tag" id="party-host-transport-badge">🌐 โหมดออนไลน์ (ไม่ต้องเปิดเซิร์ฟเวอร์)</span>
+                            <span class="meta-tag" id="party-host-transport-badge">🌐 โหมดออนไลน์
+                                (ไม่ต้องเปิดเซิร์ฟเวอร์)</span>
                         </div>
-                        <div class="party-code-label" id="party-host-code-label">ให้เพื่อนสแกน QR หรือกรอกเลขห้อง 4 หลักบนมือถือ (เล่นข้ามเน็ตได้!)</div>
+                        <div class="party-code-label" id="party-host-code-label">ให้เพื่อนสแกน QR หรือกรอกเลขห้อง 4
+                            หลักบนมือถือ (เล่นข้ามเน็ตได้!)</div>
                         <div class="party-code-digits" id="party-host-code">----</div>
                         <div class="party-qr-wrap" id="party-host-qr-wrap">
                             <img id="party-host-qr" alt="QR Code เข้าร่วมห้องปาร์ตี้">
@@ -4584,8 +4650,12 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         <div>
                             <div class="party-url-pill" id="party-host-url">https://...</div>
                         </div>
-                        <div id="party-host-file-notice" class="status-box warning" style="display:none; text-align:left; margin:10px 0 6px; font-size:0.8rem;">
-                            <div>💡 ตอนนี้เปิดจากไฟล์ในเครื่อง (<code>file://</code>) — เพื่อนยังเข้าห้องด้วยเลข 4 หลักได้ถ้าเปิดเว็บเดียวกัน แนะนำอัปโหลดไฟล์ <strong>index.html</strong> ขึ้น <strong>Netlify Drop / Cloudflare Pages / GitHub Pages</strong> (ฟรี 10 วิ) เพื่อให้สแกน QR เล่นออนไลน์ได้จากมือถือทุกเครื่องทันที!</div>
+                        <div id="party-host-file-notice" class="status-box warning"
+                            style="display:none; text-align:left; margin:10px 0 6px; font-size:0.8rem;">
+                            <div>💡 ตอนนี้เปิดจากไฟล์ในเครื่อง (<code>file://</code>) — เพื่อนยังเข้าห้องด้วยเลข 4
+                                หลักได้ถ้าเปิดเว็บเดียวกัน แนะนำอัปโหลดไฟล์ <strong>index.html</strong> ขึ้น
+                                <strong>Netlify Drop / Cloudflare Pages / GitHub Pages</strong> (ฟรี 10 วิ) เพื่อให้สแกน
+                                QR เล่นออนไลน์ได้จากมือถือทุกเครื่องทันที!</div>
                         </div>
                         <button type="button" id="party-copy-link-btn" class="btn btn-secondary"
                             style="padding:8px 16px; font-size:0.88rem;">
@@ -4671,8 +4741,11 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         <div class="pp-header">
                             <div class="hud-pill">ข้อ <span id="pp-q-num">1</span>/<span id="pp-q-total">10</span></div>
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <div class="hud-pill" id="pp-streak-pill" style="display:none; background:rgba(245,158,11,0.16); color:#d97706;">🔥 x<span id="pp-streak-num">0</span></div>
-                                <div class="hud-pill" id="pp-score-pill"><span id="pp-score-label">คะแนน</span> <span id="pp-my-score">0</span></div>
+                                <div class="hud-pill" id="pp-streak-pill"
+                                    style="display:none; background:rgba(245,158,11,0.16); color:#d97706;">🔥 x<span
+                                        id="pp-streak-num">0</span></div>
+                                <div class="hud-pill" id="pp-score-pill"><span id="pp-score-label">คะแนน</span> <span
+                                        id="pp-my-score">0</span></div>
                             </div>
                         </div>
 
@@ -4732,8 +4805,10 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         <div id="pp-input-section">
                             <div id="pp-coin-bet-box" class="coin-bet-box" style="display:none;">
                                 <div class="coin-bet-head">
-                                    <span class="coin-bet-title" id="pp-coin-bet-title">🪙 ลงเหรียญเดิมพัน (มี 100 🪙)</span>
-                                    <button type="button" id="pp-pass-btn" class="btn btn-ghost" style="padding:4px 10px; font-size:0.76rem;">🙈 ไม่ลง/ข้ามข้อนี้</button>
+                                    <span class="coin-bet-title" id="pp-coin-bet-title">🪙 ลงเหรียญเดิมพัน (มี 100
+                                        🪙)</span>
+                                    <button type="button" id="pp-pass-btn" class="btn btn-ghost"
+                                        style="padding:4px 10px; font-size:0.76rem;">🙈 ไม่ลง/ข้ามข้อนี้</button>
                                 </div>
                                 <div class="coin-bet-chips" id="pp-coin-chips">
                                     <button type="button" class="coin-chip" data-bet="10">10 🪙</button>
@@ -4741,7 +4816,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                     <button type="button" class="coin-chip" data-bet="50">50 🪙</button>
                                     <button type="button" class="coin-chip" data-bet="100">100 🪙</button>
                                     <button type="button" class="coin-chip" data-bet="all">🔥 หมดหน้าตัก</button>
-                                    <input type="number" id="pp-bet-input" class="coin-bet-input" min="1" value="20" aria-label="จำนวนเหรียญเดิมพัน">
+                                    <input type="number" id="pp-bet-input" class="coin-bet-input" min="1" value="20"
+                                        aria-label="จำนวนเหรียญเดิมพัน">
                                 </div>
                                 <div class="coin-bet-footer">
                                     <span id="pp-coin-payout-hint">ลง 20 🪙 → ถูกได้คืน 40 (+20) • ผิดเสีย 20</span>
@@ -4749,14 +4825,19 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                             </div>
 
                             <div id="pp-items-bar" class="items-bar" aria-label="ไอเทมตัวช่วย">
-                                <button type="button" class="item-btn" data-pp-item="artistHint">🎤 ใบ้ชื่อวง (<span id="pp-item-artist">3</span>)</button>
-                                <button type="button" class="item-btn" data-pp-item="fiftyFifty">✂️ 50/50 (<span id="pp-item-fifty">2</span>)</button>
-                                <button type="button" class="item-btn" data-pp-item="letterHint">💡 ใบ้ตัวแรก (<span id="pp-item-letter">2</span>)</button>
-                                <button type="button" class="item-btn" data-pp-item="shield">🛡️ กันพลาด (<span id="pp-item-shield">2</span>)</button>
+                                <button type="button" class="item-btn" data-pp-item="artistHint">🎤 ใบ้ชื่อวง (<span
+                                        id="pp-item-artist">3</span>)</button>
+                                <button type="button" class="item-btn" data-pp-item="fiftyFifty">✂️ 50/50 (<span
+                                        id="pp-item-fifty">2</span>)</button>
+                                <button type="button" class="item-btn" data-pp-item="letterHint">💡 ใบ้ตัวแรก (<span
+                                        id="pp-item-letter">2</span>)</button>
+                                <button type="button" class="item-btn" data-pp-item="shield">🛡️ กันพลาด (<span
+                                        id="pp-item-shield">2</span>)</button>
                             </div>
                             <div id="pp-hint-boxes" class="hint-boxes"></div>
 
-                            <div id="pp-choices-grid" class="choices-grid" style="display:none;" aria-label="ตัวเลือก 4 ช้อยส์"></div>
+                            <div id="pp-choices-grid" class="choices-grid" style="display:none;"
+                                aria-label="ตัวเลือก 4 ช้อยส์"></div>
 
                             <div id="pp-text-answer-wrap">
                                 <div id="pp-guess-bands-bar" class="pp-bands-bar" style="display:none;">
@@ -4764,10 +4845,12 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                         (แตะชื่อวงเพื่อกรองเพลงได้)</div>
                                     <div id="pp-guess-bands-chips" class="pp-bands-chips"></div>
                                 </div>
-                                <div class="quick-submit-row" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                                <div class="quick-submit-row"
+                                    style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
                                     <button type="button" id="pp-quick-submit-toggle" class="quick-toggle-btn is-on"
                                         role="switch" aria-checked="true">⚡ กดแล้วส่งเลย: เปิด</button>
-                                    <button type="button" id="pp-open-choices-btn" class="open-choices-btn">🎲 เปิด 4 ช้อยส์</button>
+                                    <button type="button" id="pp-open-choices-btn" class="open-choices-btn">🎲 เปิด 4
+                                        ช้อยส์</button>
                                 </div>
                                 <div class="answer-row">
                                     <div class="answer-input-wrap">
@@ -4981,7 +5064,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
         </div>
     </div>
 
-    <audio id="game-audio" preload="auto"></audio>
+    <audio id="game-audio" preload="auto" crossorigin="anonymous" playsinline></audio>
 
     <script>
         (function () {
@@ -8194,15 +8277,183 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
             }
 
-            function stopAudio() {
+            /* =====================================================================
+             * SMOOTH AUDIO ENVELOPE CONTROLLER (50ms Fade-In / 150ms Fade-Out)
+             * Uses Web Audio API GainNode (works on iOS Safari!) with audio.volume fallback
+             * ===================================================================== */
+            const AUDIO_FADE_IN_SEC = 0.05;
+            const AUDIO_FADE_OUT_SEC = 0.15;
+            const AUDIO_MANUAL_FADE_SEC = 0.04;
+
+            const audioEnv = {
+                ctx: null,
+                source: null,
+                gain: null,
+                useWebAudio: false,
+                initialized: false,
+                smoothStopTimer: null
+            };
+
+            function ensureAudioGraph() {
+                if (audioEnv.initialized) {
+                    if (audioEnv.ctx && audioEnv.ctx.state === 'suspended') {
+                        try { audioEnv.ctx.resume(); } catch (_) { }
+                    }
+                    return audioEnv.useWebAudio;
+                }
+                audioEnv.initialized = true;
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx || !dom.audio) return false;
+                    const ctx = new AudioCtx();
+                    const src = ctx.createMediaElementSource(dom.audio);
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(1, ctx.currentTime);
+                    src.connect(gain);
+                    gain.connect(ctx.destination);
+                    audioEnv.ctx = ctx;
+                    audioEnv.source = src;
+                    audioEnv.gain = gain;
+                    audioEnv.useWebAudio = true;
+                    dom.audio.volume = 1;
+                    if (ctx.state === 'suspended') {
+                        try { ctx.resume(); } catch (_) { }
+                    }
+                    return true;
+                } catch (_) {
+                    audioEnv.useWebAudio = false;
+                    return false;
+                }
+            }
+
+            async function resumeAudioContextIfNeeded() {
+                ensureAudioGraph();
+                if (audioEnv.useWebAudio && audioEnv.ctx && audioEnv.ctx.state === 'suspended') {
+                    try { await audioEnv.ctx.resume(); } catch (_) { }
+                }
+            }
+
+            function clearSmoothStopTimer() {
+                if (audioEnv.smoothStopTimer) {
+                    clearTimeout(audioEnv.smoothStopTimer);
+                    audioEnv.smoothStopTimer = null;
+                }
+            }
+
+            function setEnvelopeLevelImmediate(level) {
+                const v = clamp(level, 0, 1);
+                if (audioEnv.useWebAudio && audioEnv.gain && audioEnv.ctx) {
+                    const now = audioEnv.ctx.currentTime;
+                    try {
+                        audioEnv.gain.gain.cancelScheduledValues(now);
+                        audioEnv.gain.gain.setValueAtTime(v, now);
+                    } catch (_) { }
+                    dom.audio.volume = 1;
+                } else if (dom.audio) {
+                    try { dom.audio.volume = v; } catch (_) { }
+                }
+            }
+
+            function computeClipEnvelopeGain(wallElapsedSec, wallDurationSec) {
+                const fadeIn = Math.min(AUDIO_FADE_IN_SEC, wallDurationSec * 0.25);
+                const fadeOut = Math.min(AUDIO_FADE_OUT_SEC, wallDurationSec * 0.45);
+                const fadeOutStart = Math.max(fadeIn, wallDurationSec - fadeOut);
+                if (wallElapsedSec <= 0) return 0;
+                if (wallElapsedSec >= wallDurationSec) return 0;
+                if (fadeIn > 0 && wallElapsedSec < fadeIn) {
+                    return clamp(wallElapsedSec / fadeIn, 0, 1);
+                }
+                if (fadeOut > 0 && wallElapsedSec >= fadeOutStart) {
+                    return clamp((wallDurationSec - wallElapsedSec) / fadeOut, 0, 1);
+                }
+                return 1;
+            }
+
+            function scheduleClipFadeEnvelope(wallDurationSec) {
+                const fadeIn = Math.min(AUDIO_FADE_IN_SEC, wallDurationSec * 0.25);
+                const fadeOut = Math.min(AUDIO_FADE_OUT_SEC, wallDurationSec * 0.45);
+                const fadeOutStart = Math.max(fadeIn, wallDurationSec - fadeOut);
+
+                if (audioEnv.useWebAudio && audioEnv.gain && audioEnv.ctx) {
+                    const now = audioEnv.ctx.currentTime;
+                    const g = audioEnv.gain.gain;
+                    try {
+                        g.cancelScheduledValues(now);
+                        g.setValueAtTime(0, now);
+                        g.linearRampToValueAtTime(1, now + fadeIn);
+                        g.setValueAtTime(1, now + fadeOutStart);
+                        g.linearRampToValueAtTime(0, now + wallDurationSec);
+                    } catch (_) { }
+                    dom.audio.volume = 1;
+                } else if (dom.audio) {
+                    try { dom.audio.volume = 0; } catch (_) { }
+                }
+                return { fadeIn, fadeOut, fadeOutStart };
+            }
+
+            function scheduleFullFadeIn(fromCurrent, remainingSec) {
+                const fadeIn = AUDIO_FADE_IN_SEC;
+                const fadeOut = AUDIO_FADE_OUT_SEC;
+                if (audioEnv.useWebAudio && audioEnv.gain && audioEnv.ctx) {
+                    const now = audioEnv.ctx.currentTime;
+                    const g = audioEnv.gain.gain;
+                    try {
+                        const curVal = fromCurrent ? clamp(g.value, 0, 1) : 0;
+                        g.cancelScheduledValues(now);
+                        g.setValueAtTime(curVal, now);
+                        g.linearRampToValueAtTime(1, now + fadeIn);
+                        if (Number.isFinite(remainingSec) && remainingSec > fadeIn + fadeOut + 0.1) {
+                            g.setValueAtTime(1, now + remainingSec - fadeOut);
+                            g.linearRampToValueAtTime(0, now + remainingSec);
+                        }
+                    } catch (_) { }
+                    dom.audio.volume = 1;
+                } else if (dom.audio) {
+                    try { dom.audio.volume = fromCurrent ? clamp(dom.audio.volume || 1, 0, 1) : 0; } catch (_) { }
+                }
+            }
+
+            // Unlock AudioContext on first user interaction (essential for iOS Safari)
+            ['pointerdown', 'touchstart', 'keydown'].forEach((evName) => {
+                document.addEventListener(evName, () => { ensureAudioGraph(); }, { once: true, passive: true });
+            });
+
+            function stopAudio(opts) {
+                const smooth = Boolean(opts && opts.smooth) && state.isAudioPlaying && !dom.audio.paused;
                 state.playSessionId++;
+                const myStopSession = state.playSessionId;
                 state.playbackMode = 'idle';
                 state.isAudioPlaying = false;
                 if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
                 if (state.stopTimeoutId) { clearTimeout(state.stopTimeoutId); state.stopTimeoutId = null; }
-                try { dom.audio.pause(); } catch (_) { }
+                clearSmoothStopTimer();
                 setPlayIcon(false);
                 setRevealPlayIcon(false);
+
+                if (smooth) {
+                    if (audioEnv.useWebAudio && audioEnv.gain && audioEnv.ctx) {
+                        const now = audioEnv.ctx.currentTime;
+                        const g = audioEnv.gain.gain;
+                        try {
+                            const cur = clamp(g.value, 0, 1);
+                            g.cancelScheduledValues(now);
+                            g.setValueAtTime(cur, now);
+                            g.linearRampToValueAtTime(0, now + AUDIO_MANUAL_FADE_SEC);
+                        } catch (_) { }
+                    } else if (dom.audio) {
+                        try { dom.audio.volume = 0; } catch (_) { }
+                    }
+                    audioEnv.smoothStopTimer = setTimeout(() => {
+                        audioEnv.smoothStopTimer = null;
+                        if (myStopSession !== state.playSessionId) return;
+                        try { dom.audio.pause(); } catch (_) { }
+                        setEnvelopeLevelImmediate(1);
+                    }, Math.round(AUDIO_MANUAL_FADE_SEC * 1000) + 10);
+                } else {
+                    setEnvelopeLevelImmediate(0);
+                    try { dom.audio.pause(); } catch (_) { }
+                    setEnvelopeLevelImmediate(1);
+                }
             }
 
             function seekAudioAccurately(audio, targetTime, sessionId) {
@@ -8240,7 +8491,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (!track) return;
 
                 if (!isAutoPlay && state.isAudioPlaying && state.playbackMode === 'clip') {
-                    stopAudio();
+                    stopAudio({ smooth: true });
                     setVisualPlaybackProgress(0);
                     return;
                 }
@@ -8255,6 +8506,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 setVisualPlaybackProgress(0);
 
                 try {
+                    await resumeAudioContextIfNeeded();
+                    if (mySession !== state.playSessionId) return;
+
                     if (state.loadedPreviewUrl !== track.previewUrl) {
                         dom.audio.src = track.previewUrl;
                         dom.audio.load();
@@ -8265,10 +8519,17 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     if (!stillValid || mySession !== state.playSessionId) return;
 
                     const rate = (track && track.specialType === 'speed') ? 1.35 : 1;
+                    const wallDurationSec = allowedSec / rate;
                     dom.audio.playbackRate = rate;
                     state.playbackMode = 'clip';
+
+                    // Start silently at gain 0 so there is zero initial pop before fade-in
+                    setEnvelopeLevelImmediate(0);
                     await dom.audio.play();
-                    if (mySession !== state.playSessionId) { dom.audio.pause(); return; }
+                    if (mySession !== state.playSessionId) { dom.audio.pause(); setEnvelopeLevelImmediate(1); return; }
+
+                    // Schedule exact 50ms fade-in + 150ms fade-out ending at gain 0 at wallDurationSec
+                    scheduleClipFadeEnvelope(wallDurationSec);
 
                     state.isAudioPlaying = true;
                     setPlayIcon(true);
@@ -8278,20 +8539,32 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const targetEnd = actualStart + allowedSec;
                     const wallStart = performance.now();
 
+                    const finishClipCleanly = () => {
+                        if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
+                        setEnvelopeLevelImmediate(0);
+                        try { dom.audio.pause(); } catch (_) { }
+                        setEnvelopeLevelImmediate(1);
+                        state.isAudioPlaying = false;
+                        state.playbackMode = 'idle';
+                        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+                        if (state.stopTimeoutId) { clearTimeout(state.stopTimeoutId); state.stopTimeoutId = null; }
+                        setPlayIcon(false);
+                        setVisualPlaybackProgress(1);
+                    };
+
                     const tick = () => {
                         if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
+                        const wallElapsedSec = (performance.now() - wallStart) / 1000;
                         const audioElapsed = Math.max(0, dom.audio.currentTime - actualStart);
-                        const wallElapsed = ((performance.now() - wallStart) / 1000) * rate;
-                        const elapsed = audioElapsed > 0 ? audioElapsed : Math.min(wallElapsed, allowedSec);
+                        const elapsed = audioElapsed > 0 ? audioElapsed : Math.min(wallElapsedSec * rate, allowedSec);
                         setVisualPlaybackProgress(elapsed / allowedSec);
 
-                        if (dom.audio.currentTime >= targetEnd - 0.015 || dom.audio.ended) {
-                            dom.audio.pause();
-                            state.isAudioPlaying = false;
-                            state.playbackMode = 'idle';
-                            if (state.stopTimeoutId) { clearTimeout(state.stopTimeoutId); state.stopTimeoutId = null; }
-                            setPlayIcon(false);
-                            setVisualPlaybackProgress(1);
+                        if (!audioEnv.useWebAudio) {
+                            try { dom.audio.volume = computeClipEnvelopeGain(wallElapsedSec, wallDurationSec); } catch (_) { }
+                        }
+
+                        if (wallElapsedSec >= wallDurationSec || dom.audio.currentTime >= targetEnd - 0.004 || dom.audio.ended) {
+                            finishClipCleanly();
                             return;
                         }
                         state.rafId = requestAnimationFrame(tick);
@@ -8300,14 +8573,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     state.rafId = requestAnimationFrame(tick);
 
                     state.stopTimeoutId = setTimeout(() => {
-                        if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
-                        dom.audio.pause();
-                        state.isAudioPlaying = false;
-                        state.playbackMode = 'idle';
-                        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
-                        setPlayIcon(false);
-                        setVisualPlaybackProgress(1);
-                    }, Math.round((allowedSec / rate) * 1000) + 160);
+                        finishClipCleanly();
+                    }, Math.round(wallDurationSec * 1000) + 25);
                 } catch (_) {
                     if (mySession !== state.playSessionId) return;
                     stopAudio();
@@ -8325,12 +8592,16 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 const alreadyPlaying = continueFromCurrent && state.isAudioPlaying && !dom.audio.paused && state.loadedPreviewUrl === track.previewUrl;
                 if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
                 if (state.stopTimeoutId) { clearTimeout(state.stopTimeoutId); state.stopTimeoutId = null; }
+                clearSmoothStopTimer();
 
                 const mySession = ++state.playSessionId;
                 state.playbackMode = 'full';
                 dom.audio.playbackRate = 1;
 
                 try {
+                    await resumeAudioContextIfNeeded();
+                    if (mySession !== state.playSessionId) return;
+
                     if (!alreadyPlaying) {
                         if (state.loadedPreviewUrl !== track.previewUrl) {
                             dom.audio.src = track.previewUrl;
@@ -8344,9 +8615,15 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         }
                         await seekAudioAccurately(dom.audio, resumeAt, mySession);
                         if (mySession !== state.playSessionId) return;
+                        setEnvelopeLevelImmediate(0);
                         await dom.audio.play();
-                        if (mySession !== state.playSessionId) { dom.audio.pause(); return; }
+                        if (mySession !== state.playSessionId) { dom.audio.pause(); setEnvelopeLevelImmediate(1); return; }
                     }
+
+                    const fullDur = Number.isFinite(dom.audio.duration) && dom.audio.duration > 0 ? dom.audio.duration : 30;
+                    const remSec = Math.max(0, fullDur - (dom.audio.currentTime || 0));
+                    scheduleFullFadeIn(alreadyPlaying, remSec);
+                    const fullStartWall = performance.now();
 
                     state.isAudioPlaying = true;
                     setRevealPlayIcon(true);
@@ -8359,7 +8636,20 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         dom.revealTimeCur.textContent = formatSec(cur);
                         dom.revealTimeDur.textContent = formatSec(dur);
 
+                        if (!audioEnv.useWebAudio) {
+                            const sinceStart = (performance.now() - fullStartWall) / 1000;
+                            const rem = Math.max(0, dur - cur);
+                            let vol = 1;
+                            if (!alreadyPlaying && sinceStart < AUDIO_FADE_IN_SEC) {
+                                vol = clamp(sinceStart / AUDIO_FADE_IN_SEC, 0, 1);
+                            } else if (rem < AUDIO_FADE_OUT_SEC) {
+                                vol = clamp(rem / AUDIO_FADE_OUT_SEC, 0, 1);
+                            }
+                            try { dom.audio.volume = vol; } catch (_) { }
+                        }
+
                         if (dom.audio.ended || dom.audio.paused) {
+                            setEnvelopeLevelImmediate(1);
                             state.isAudioPlaying = false;
                             state.playbackMode = 'idle';
                             setRevealPlayIcon(false);
@@ -8371,6 +8661,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     state.rafId = requestAnimationFrame(tickFull);
                 } catch (_) {
                     if (mySession !== state.playSessionId) return;
+                    setEnvelopeLevelImmediate(1);
                     state.isAudioPlaying = false;
                     state.playbackMode = 'idle';
                     setRevealPlayIcon(false);
@@ -9296,7 +9587,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
             });
 
             dom.revealPlayBtn.addEventListener('click', () => {
-                if (state.isAudioPlaying && state.playbackMode === 'full') stopAudio();
+                if (state.isAudioPlaying && state.playbackMode === 'full') stopAudio({ smooth: true });
                 else startRevealAudio(false);
             });
 
@@ -11134,7 +11425,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (!url) return;
 
                 if (state.isAudioPlaying) {
-                    stopPartyPlayerLocalAudio();
+                    stopAudio({ smooth: true });
+                    if (dom.ppLocalPlayBtn) dom.ppLocalPlayBtn.textContent = '🎧 ฟังเครื่องนี้';
+                    if (dom.ppRevealLocalPlayBtn) dom.ppRevealLocalPlayBtn.textContent = '🎧 ฟังเครื่องนี้';
                     return;
                 }
 
@@ -11148,6 +11441,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (btn) btn.textContent = 'กำลังโหลด...';
 
                 try {
+                    await resumeAudioContextIfNeeded();
+                    if (mySession !== state.playSessionId) return;
+
                     if (state.loadedPreviewUrl !== url) {
                         dom.audio.pause();
                         dom.audio.src = url;
@@ -11157,20 +11453,29 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const ok = await seekAudioAccurately(dom.audio, startAt, mySession);
                     if (!ok || mySession !== state.playSessionId) return;
                     const rate = (!isReveal && snap.currentPlaybackRate) ? Number(snap.currentPlaybackRate) : 1;
+                    const wallDurationSec = allowedSec / rate;
                     dom.audio.playbackRate = rate;
                     state.playbackMode = isReveal ? 'full' : 'clip';
+
+                    setEnvelopeLevelImmediate(0);
                     await dom.audio.play();
-                    if (mySession !== state.playSessionId) { dom.audio.pause(); return; }
+                    if (mySession !== state.playSessionId) { dom.audio.pause(); setEnvelopeLevelImmediate(1); return; }
 
                     state.isAudioPlaying = true;
                     if (btn) btn.textContent = isReveal ? '⏸ หยุดฟัง' : `⏸ กำลังเล่น (${stage.label})`;
 
                     if (!isReveal) {
+                        scheduleClipFadeEnvelope(wallDurationSec);
                         const actualStart = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : startAt;
                         const targetEnd = actualStart + allowedSec;
+                        const wallStart = performance.now();
                         const tick = () => {
                             if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
-                            if ((dom.audio.currentTime || 0) >= targetEnd - 0.015 || dom.audio.ended) {
+                            const wallElapsedSec = (performance.now() - wallStart) / 1000;
+                            if (!audioEnv.useWebAudio) {
+                                try { dom.audio.volume = computeClipEnvelopeGain(wallElapsedSec, wallDurationSec); } catch (_) { }
+                            }
+                            if (wallElapsedSec >= wallDurationSec || (dom.audio.currentTime || 0) >= targetEnd - 0.004 || dom.audio.ended) {
                                 stopPartyPlayerLocalAudio();
                                 return;
                             }
@@ -11179,8 +11484,10 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         state.rafId = requestAnimationFrame(tick);
                         state.stopTimeoutId = setTimeout(() => {
                             if (mySession === state.playSessionId) stopPartyPlayerLocalAudio();
-                        }, Math.round(allowedSec * 1000) + 160);
+                        }, Math.round(wallDurationSec * 1000) + 25);
                     } else {
+                        const fullDur = Number.isFinite(dom.audio.duration) && dom.audio.duration > 0 ? dom.audio.duration : 30;
+                        scheduleFullFadeIn(false, Math.max(0, fullDur - (dom.audio.currentTime || 0)));
                         dom.audio.addEventListener('ended', () => {
                             if (mySession === state.playSessionId) stopPartyPlayerLocalAudio();
                         }, { once: true });
