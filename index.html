@@ -4295,14 +4295,6 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                     </span>
                                     <span class="rule-toggle-pill">เปิด</span>
                                 </button>
-                                <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableAudioFade"
-                                    role="switch" aria-checked="true">
-                                    <span class="rule-toggle-info">
-                                        <span class="rule-toggle-title">🔉 เฟดเสียงเข้า-ออก</span>
-                                        <span class="rule-toggle-sub">เปิด = นุ่มหูไม่ตัดโชะ • ปิด = เสียงสดตรงเป๊ะ</span>
-                                    </span>
-                                    <span class="rule-toggle-pill">เปิด</span>
-                                </button>
                             </div>
                         </div>
 
@@ -4716,14 +4708,6 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 <span class="rule-toggle-info">
                                     <span class="rule-toggle-title">🔥 โบนัสสตรีคต่อเนื่อง</span>
                                     <span class="rule-toggle-sub">ตอบถูกติดกันได้แต้ม/เหรียญโบนัส</span>
-                                </span>
-                                <span class="rule-toggle-pill">เปิด</span>
-                            </button>
-                            <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableAudioFade"
-                                role="switch" aria-checked="true">
-                                <span class="rule-toggle-info">
-                                    <span class="rule-toggle-title">🔉 เฟดเสียงเข้า-ออก</span>
-                                    <span class="rule-toggle-sub">เปิด = นุ่มหูไม่ตัดโชะ • ปิด = เสียงสดตรงเป๊ะ</span>
                                 </span>
                                 <span class="rule-toggle-pill">เปิด</span>
                             </button>
@@ -5255,7 +5239,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
         </div>
     </div>
 
-    <audio id="game-audio" preload="auto" crossorigin="anonymous" playsinline></audio>
+    <audio id="game-audio" preload="auto"></audio>
     <div id="floating-reaction-layer" class="floating-reaction-layer" aria-hidden="true"></div>
 
     <script>
@@ -8491,203 +8475,15 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
             }
 
-            /* =====================================================================
-             * SMOOTH AUDIO ENVELOPE CONTROLLER (50ms Fade-In / 150ms Fade-Out)
-             * Uses Web Audio API GainNode (works on iOS Safari!) with audio.volume fallback
-             * ===================================================================== */
-            const AUDIO_FADE_IN_SEC = 0.05;
-            const AUDIO_FADE_OUT_SEC = 0.15;
-            const AUDIO_MANUAL_FADE_SEC = 0.04;
-
-            const audioEnv = {
-                ctx: null,
-                source: null,
-                gain: null,
-                useWebAudio: false,
-                initialized: false,
-                smoothStopTimer: null
-            };
-
-            function ensureAudioGraph() {
-                if (audioEnv.initialized) {
-                    if (audioEnv.ctx && audioEnv.ctx.state === 'suspended') {
-                        try { audioEnv.ctx.resume(); } catch (_) { }
-                    }
-                    return audioEnv.useWebAudio;
-                }
-                audioEnv.initialized = true;
-                try {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioCtx || !dom.audio) return false;
-                    const ctx = new AudioCtx();
-                    const src = ctx.createMediaElementSource(dom.audio);
-                    const gain = ctx.createGain();
-                    gain.gain.setValueAtTime(1, ctx.currentTime);
-                    src.connect(gain);
-                    gain.connect(ctx.destination);
-                    audioEnv.ctx = ctx;
-                    audioEnv.source = src;
-                    audioEnv.gain = gain;
-                    audioEnv.useWebAudio = true;
-                    dom.audio.volume = 1;
-                    if (ctx.state === 'suspended') {
-                        try { ctx.resume(); } catch (_) { }
-                    }
-                    return true;
-                } catch (_) {
-                    audioEnv.useWebAudio = false;
-                    return false;
-                }
-            }
-
-            async function resumeAudioContextIfNeeded() {
-                ensureAudioGraph();
-                if (audioEnv.useWebAudio && audioEnv.ctx && audioEnv.ctx.state === 'suspended') {
-                    try { await audioEnv.ctx.resume(); } catch (_) { }
-                }
-            }
-
-            function clearSmoothStopTimer() {
-                if (audioEnv.smoothStopTimer) {
-                    clearTimeout(audioEnv.smoothStopTimer);
-                    audioEnv.smoothStopTimer = null;
-                }
-            }
-
-            function setEnvelopeLevelImmediate(level) {
-                const v = clamp(level, 0, 1);
-                if (audioEnv.useWebAudio && audioEnv.gain && audioEnv.ctx) {
-                    const now = audioEnv.ctx.currentTime;
-                    try {
-                        audioEnv.gain.gain.cancelScheduledValues(now);
-                        audioEnv.gain.gain.setValueAtTime(v, now);
-                    } catch (_) { }
-                    dom.audio.volume = 1;
-                } else if (dom.audio) {
-                    try { dom.audio.volume = v; } catch (_) { }
-                }
-            }
-
-            function computeClipEnvelopeGain(wallElapsedSec, wallDurationSec) {
-                const fadeIn = Math.min(AUDIO_FADE_IN_SEC, wallDurationSec * 0.25);
-                const fadeOut = Math.min(AUDIO_FADE_OUT_SEC, wallDurationSec * 0.45);
-                const fadeOutStart = Math.max(fadeIn, wallDurationSec - fadeOut);
-                if (wallElapsedSec <= 0) return 0;
-                if (wallElapsedSec >= wallDurationSec) return 0;
-                if (fadeIn > 0 && wallElapsedSec < fadeIn) {
-                    return clamp(wallElapsedSec / fadeIn, 0, 1);
-                }
-                if (fadeOut > 0 && wallElapsedSec >= fadeOutStart) {
-                    return clamp((wallDurationSec - wallElapsedSec) / fadeOut, 0, 1);
-                }
-                return 1;
-            }
-
-            function scheduleClipFadeEnvelope(wallDurationSec) {
-                const fadeIn = Math.min(AUDIO_FADE_IN_SEC, wallDurationSec * 0.25);
-                const fadeOut = Math.min(AUDIO_FADE_OUT_SEC, wallDurationSec * 0.45);
-                const fadeOutStart = Math.max(fadeIn, wallDurationSec - fadeOut);
-
-                if (audioEnv.useWebAudio && audioEnv.gain && audioEnv.ctx) {
-                    const now = audioEnv.ctx.currentTime;
-                    const g = audioEnv.gain.gain;
-                    try {
-                        g.cancelScheduledValues(now);
-                        g.setValueAtTime(0, now);
-                        g.linearRampToValueAtTime(1, now + fadeIn);
-                        g.setValueAtTime(1, now + fadeOutStart);
-                        g.linearRampToValueAtTime(0, now + wallDurationSec);
-                    } catch (_) { }
-                    dom.audio.volume = 1;
-                } else if (dom.audio) {
-                    try { dom.audio.volume = 0; } catch (_) { }
-                }
-                return { fadeIn, fadeOut, fadeOutStart };
-            }
-
-            function scheduleFullFadeIn(fromCurrent, remainingSec) {
-                const fadeIn = AUDIO_FADE_IN_SEC;
-                const fadeOut = AUDIO_FADE_OUT_SEC;
-                if (audioEnv.useWebAudio && audioEnv.gain && audioEnv.ctx) {
-                    const now = audioEnv.ctx.currentTime;
-                    const g = audioEnv.gain.gain;
-                    try {
-                        const curVal = fromCurrent ? clamp(g.value, 0, 1) : 0;
-                        g.cancelScheduledValues(now);
-                        g.setValueAtTime(curVal, now);
-                        g.linearRampToValueAtTime(1, now + fadeIn);
-                        if (Number.isFinite(remainingSec) && remainingSec > fadeIn + fadeOut + 0.1) {
-                            g.setValueAtTime(1, now + remainingSec - fadeOut);
-                            g.linearRampToValueAtTime(0, now + remainingSec);
-                        }
-                    } catch (_) { }
-                    dom.audio.volume = 1;
-                } else if (dom.audio) {
-                    try { dom.audio.volume = fromCurrent ? clamp(dom.audio.volume || 1, 0, 1) : 0; } catch (_) { }
-                }
-            }
-
-            function isAudioFadeEnabled() {
-                return Boolean(state.rules && state.rules.enableAudioFade);
-            }
-
-            // Unlock AudioContext on first user interaction only when audio fade is enabled
-            ['pointerdown', 'touchstart', 'keydown'].forEach((evName) => {
-                document.addEventListener(evName, () => { if (isAudioFadeEnabled()) ensureAudioGraph(); }, { once: true, passive: true });
-            });
-
-            function stopAudio(opts) {
-                const fadeOn = isAudioFadeEnabled();
-                const smooth = fadeOn && Boolean(opts && opts.smooth) && state.isAudioPlaying && !dom.audio.paused;
+            function stopAudio() {
                 state.playSessionId++;
-                const myStopSession = state.playSessionId;
                 state.playbackMode = 'idle';
                 state.isAudioPlaying = false;
                 if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
                 if (state.stopTimeoutId) { clearTimeout(state.stopTimeoutId); state.stopTimeoutId = null; }
-                clearSmoothStopTimer();
+                try { dom.audio.pause(); } catch (_) { }
                 setPlayIcon(false);
                 setRevealPlayIcon(false);
-
-                if (smooth) {
-                    if (audioEnv.useWebAudio && audioEnv.gain && audioEnv.ctx) {
-                        const now = audioEnv.ctx.currentTime;
-                        const g = audioEnv.gain.gain;
-                        try {
-                            const cur = clamp(g.value, 0, 1);
-                            g.cancelScheduledValues(now);
-                            g.setValueAtTime(cur, now);
-                            g.linearRampToValueAtTime(0, now + AUDIO_MANUAL_FADE_SEC);
-                        } catch (_) { }
-                    } else if (dom.audio) {
-                        try { dom.audio.volume = 0; } catch (_) { }
-                    }
-                    audioEnv.smoothStopTimer = setTimeout(() => {
-                        audioEnv.smoothStopTimer = null;
-                        if (myStopSession !== state.playSessionId) return;
-                        try { dom.audio.pause(); } catch (_) { }
-                        if (!audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
-                    }, Math.round(AUDIO_MANUAL_FADE_SEC * 1000) + 15);
-                } else {
-                    if (fadeOn) setEnvelopeLevelImmediate(0);
-                    try { dom.audio.pause(); } catch (_) { }
-                    if (!fadeOn || !audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
-                }
-            }
-
-            function waitForAudioPlaybackStart(audio, startTime, sessionId) {
-                return new Promise((resolve) => {
-                    if (sessionId !== state.playSessionId) return resolve(false);
-                    const t0 = performance.now();
-                    const check = () => {
-                        if (sessionId !== state.playSessionId || audio.paused) return resolve(false);
-                        const moved = Number.isFinite(audio.currentTime) && (audio.currentTime - startTime) > 0.005;
-                        const elapsedMs = performance.now() - t0;
-                        if (moved || elapsedMs >= 140) return resolve(true);
-                        requestAnimationFrame(check);
-                    };
-                    requestAnimationFrame(check);
-                });
             }
 
             function seekAudioAccurately(audio, targetTime, sessionId) {
@@ -8725,7 +8521,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (!track) return;
 
                 if (!isAutoPlay && state.isAudioPlaying && state.playbackMode === 'clip') {
-                    stopAudio({ smooth: true });
+                    stopAudio();
                     setVisualPlaybackProgress(0);
                     return;
                 }
@@ -8740,11 +8536,6 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 setVisualPlaybackProgress(0);
 
                 try {
-                    const fadeOn = isAudioFadeEnabled();
-                    if (fadeOn) await resumeAudioContextIfNeeded();
-                    else setEnvelopeLevelImmediate(1);
-                    if (mySession !== state.playSessionId) return;
-
                     if (state.loadedPreviewUrl !== track.previewUrl) {
                         dom.audio.src = track.previewUrl;
                         dom.audio.load();
@@ -8754,66 +8545,35 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const stillValid = await seekAudioAccurately(dom.audio, clipStart, mySession);
                     if (!stillValid || mySession !== state.playSessionId) return;
 
-                    const mediaDur = Number.isFinite(dom.audio.duration) && dom.audio.duration > 0 ? dom.audio.duration : 30;
-                    if (state.difficulty === 'hard') {
-                        const maxStart = Math.max(2.0, mediaDur - MAX_DURATION - 0.6);
-                        if (state.currentClipStart > maxStart) {
-                            state.currentClipStart = +(Math.min(maxStart, 2 + Math.random() * Math.max(0.5, maxStart - 2))).toFixed(2);
-                            const ok2 = await seekAudioAccurately(dom.audio, state.currentClipStart, mySession);
-                            if (!ok2 || mySession !== state.playSessionId) return;
-                        }
-                    }
-
                     const rate = (track && track.specialType === 'speed') ? 1.35 : 1;
-                    const wallDurationSec = allowedSec / rate;
                     dom.audio.loop = false;
                     dom.audio.playbackRate = rate;
                     state.playbackMode = 'clip';
-
-                    setEnvelopeLevelImmediate(fadeOn ? 0 : 1);
-                    const prePlayTime = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : state.currentClipStart;
                     await dom.audio.play();
                     if (mySession !== state.playSessionId) { dom.audio.pause(); return; }
-
-                    const startedOk = await waitForAudioPlaybackStart(dom.audio, prePlayTime, mySession);
-                    if (!startedOk || mySession !== state.playSessionId) { dom.audio.pause(); return; }
-
-                    if (fadeOn) scheduleClipFadeEnvelope(wallDurationSec);
-                    else setEnvelopeLevelImmediate(1);
 
                     state.isAudioPlaying = true;
                     setPlayIcon(true);
                     dom.playBtnCaption.textContent = STAGES[state.currentStage].label;
 
-                    const actualStart = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : state.currentClipStart;
+                    const actualStart = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : clipStart;
+                    const targetEnd = actualStart + allowedSec;
                     const wallStart = performance.now();
-
-                    const finishClipCleanly = () => {
-                        if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
-                        if (fadeOn) setEnvelopeLevelImmediate(0);
-                        try { dom.audio.pause(); } catch (_) { }
-                        if (!fadeOn || !audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
-                        state.isAudioPlaying = false;
-                        state.playbackMode = 'idle';
-                        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
-                        if (state.stopTimeoutId) { clearTimeout(state.stopTimeoutId); state.stopTimeoutId = null; }
-                        setPlayIcon(false);
-                        setVisualPlaybackProgress(1);
-                    };
 
                     const tick = () => {
                         if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
-                        const wallElapsedSec = (performance.now() - wallStart) / 1000;
                         const audioElapsed = Math.max(0, dom.audio.currentTime - actualStart);
-                        const elapsed = audioElapsed > 0 ? audioElapsed : Math.min(wallElapsedSec * rate, allowedSec);
+                        const wallElapsed = ((performance.now() - wallStart) / 1000) * rate;
+                        const elapsed = audioElapsed > 0 ? audioElapsed : Math.min(wallElapsed, allowedSec);
                         setVisualPlaybackProgress(elapsed / allowedSec);
 
-                        if (fadeOn && !audioEnv.useWebAudio) {
-                            try { dom.audio.volume = computeClipEnvelopeGain(wallElapsedSec, wallDurationSec); } catch (_) { }
-                        }
-
-                        if (audioElapsed >= allowedSec - 0.004 || wallElapsedSec >= wallDurationSec + 0.04 || dom.audio.ended) {
-                            finishClipCleanly();
+                        if (dom.audio.currentTime >= targetEnd - 0.015 || dom.audio.ended) {
+                            dom.audio.pause();
+                            state.isAudioPlaying = false;
+                            state.playbackMode = 'idle';
+                            if (state.stopTimeoutId) { clearTimeout(state.stopTimeoutId); state.stopTimeoutId = null; }
+                            setPlayIcon(false);
+                            setVisualPlaybackProgress(1);
                             return;
                         }
                         state.rafId = requestAnimationFrame(tick);
@@ -8822,8 +8582,14 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     state.rafId = requestAnimationFrame(tick);
 
                     state.stopTimeoutId = setTimeout(() => {
-                        finishClipCleanly();
-                    }, Math.round(wallDurationSec * 1000) + 50);
+                        if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
+                        dom.audio.pause();
+                        state.isAudioPlaying = false;
+                        state.playbackMode = 'idle';
+                        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+                        setPlayIcon(false);
+                        setVisualPlaybackProgress(1);
+                    }, Math.round((allowedSec / rate) * 1000) + 160);
                 } catch (_) {
                     if (mySession !== state.playSessionId) return;
                     stopAudio();
@@ -8841,18 +8607,13 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 const alreadyPlaying = continueFromCurrent && state.isAudioPlaying && !dom.audio.paused && state.loadedPreviewUrl === track.previewUrl;
                 if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
                 if (state.stopTimeoutId) { clearTimeout(state.stopTimeoutId); state.stopTimeoutId = null; }
-                clearSmoothStopTimer();
 
                 const mySession = ++state.playSessionId;
                 state.playbackMode = 'full';
+                dom.audio.loop = false;
                 dom.audio.playbackRate = 1;
 
                 try {
-                    const fadeOn = isAudioFadeEnabled();
-                    if (fadeOn) await resumeAudioContextIfNeeded();
-                    else setEnvelopeLevelImmediate(1);
-                    if (mySession !== state.playSessionId) return;
-
                     if (!alreadyPlaying) {
                         if (state.loadedPreviewUrl !== track.previewUrl) {
                             dom.audio.src = track.previewUrl;
@@ -8866,16 +8627,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         }
                         await seekAudioAccurately(dom.audio, resumeAt, mySession);
                         if (mySession !== state.playSessionId) return;
-                        setEnvelopeLevelImmediate(fadeOn ? 0 : 1);
                         await dom.audio.play();
-                        if (mySession !== state.playSessionId) { dom.audio.pause(); setEnvelopeLevelImmediate(1); return; }
+                        if (mySession !== state.playSessionId) { dom.audio.pause(); return; }
                     }
-
-                    const fullDur = Number.isFinite(dom.audio.duration) && dom.audio.duration > 0 ? dom.audio.duration : 30;
-                    const remSec = Math.max(0, fullDur - (dom.audio.currentTime || 0));
-                    if (fadeOn) scheduleFullFadeIn(alreadyPlaying, remSec);
-                    else setEnvelopeLevelImmediate(1);
-                    const fullStartWall = performance.now();
 
                     state.isAudioPlaying = true;
                     setRevealPlayIcon(true);
@@ -8888,20 +8642,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         dom.revealTimeCur.textContent = formatSec(cur);
                         dom.revealTimeDur.textContent = formatSec(dur);
 
-                        if (fadeOn && !audioEnv.useWebAudio) {
-                            const sinceStart = (performance.now() - fullStartWall) / 1000;
-                            const rem = Math.max(0, dur - cur);
-                            let vol = 1;
-                            if (!alreadyPlaying && sinceStart < AUDIO_FADE_IN_SEC) {
-                                vol = clamp(sinceStart / AUDIO_FADE_IN_SEC, 0, 1);
-                            } else if (rem < AUDIO_FADE_OUT_SEC) {
-                                vol = clamp(rem / AUDIO_FADE_OUT_SEC, 0, 1);
-                            }
-                            try { dom.audio.volume = vol; } catch (_) { }
-                        }
-
                         if (dom.audio.ended || dom.audio.paused) {
-                            setEnvelopeLevelImmediate(1);
                             state.isAudioPlaying = false;
                             state.playbackMode = 'idle';
                             setRevealPlayIcon(false);
@@ -8913,7 +8654,6 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     state.rafId = requestAnimationFrame(tickFull);
                 } catch (_) {
                     if (mySession !== state.playSessionId) return;
-                    setEnvelopeLevelImmediate(1);
                     state.isAudioPlaying = false;
                     state.playbackMode = 'idle';
                     setRevealPlayIcon(false);
@@ -9926,7 +9666,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
             });
 
             dom.revealPlayBtn.addEventListener('click', () => {
-                if (state.isAudioPlaying && state.playbackMode === 'full') stopAudio({ smooth: true });
+                if (state.isAudioPlaying && state.playbackMode === 'full') stopAudio();
                 else startRevealAudio(false);
             });
 
@@ -11081,7 +10821,6 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
             function unlockPlayerAudioGesture() {
                 state.party.ppAudioUnlocked = true;
                 try {
-                    if (isAudioFadeEnabled()) ensureAudioGraph();
                     // Unlock HTML5 <audio> on iOS Safari with a muted silent gesture
                     if (dom.audio && dom.audio.paused) {
                         const prevMuted = dom.audio.muted;
@@ -12065,9 +11804,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (!url) return;
 
                 if (!opts.isAutoSync && state.isAudioPlaying) {
-                    stopAudio({ smooth: true });
-                    if (dom.ppLocalPlayBtn) dom.ppLocalPlayBtn.textContent = '🎧 ฟังเครื่องนี้';
-                    if (dom.ppRevealLocalPlayBtn) dom.ppRevealLocalPlayBtn.textContent = '🎧 ฟังเครื่องนี้';
+                    stopPartyPlayerLocalAudio();
                     return;
                 }
 
@@ -12081,11 +11818,6 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (btn) btn.textContent = 'กำลังโหลด...';
 
                 try {
-                    const fadeOn = isAudioFadeEnabled();
-                    if (fadeOn) await resumeAudioContextIfNeeded();
-                    else setEnvelopeLevelImmediate(1);
-                    if (mySession !== state.playSessionId) return;
-
                     if (state.loadedPreviewUrl !== url) {
                         dom.audio.pause();
                         dom.audio.src = url;
@@ -12095,37 +11827,21 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const ok = await seekAudioAccurately(dom.audio, startAt, mySession);
                     if (!ok || mySession !== state.playSessionId) return;
                     const rate = (!isReveal && snap.currentPlaybackRate) ? Number(snap.currentPlaybackRate) : 1;
-                    const wallDurationSec = allowedSec / rate;
                     dom.audio.loop = false;
                     dom.audio.playbackRate = rate;
                     state.playbackMode = isReveal ? 'full' : 'clip';
-
-                    setEnvelopeLevelImmediate(fadeOn ? 0 : 1);
-                    const prePlayTime = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : startAt;
                     await dom.audio.play();
                     if (mySession !== state.playSessionId) { dom.audio.pause(); return; }
-
-                    if (!isReveal) {
-                        const startedOk = await waitForAudioPlaybackStart(dom.audio, prePlayTime, mySession);
-                        if (!startedOk || mySession !== state.playSessionId) { dom.audio.pause(); return; }
-                    }
 
                     state.isAudioPlaying = true;
                     if (btn) btn.textContent = isReveal ? '⏸ หยุดฟัง' : `⏸ กำลังเล่น (${stage.label})`;
 
                     if (!isReveal) {
-                        if (fadeOn) scheduleClipFadeEnvelope(wallDurationSec);
-                        else setEnvelopeLevelImmediate(1);
                         const actualStart = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : startAt;
-                        const wallStart = performance.now();
+                        const targetEnd = actualStart + allowedSec;
                         const tick = () => {
                             if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
-                            const wallElapsedSec = (performance.now() - wallStart) / 1000;
-                            const audioElapsed = Math.max(0, (dom.audio.currentTime || 0) - actualStart);
-                            if (fadeOn && !audioEnv.useWebAudio) {
-                                try { dom.audio.volume = computeClipEnvelopeGain(wallElapsedSec, wallDurationSec); } catch (_) { }
-                            }
-                            if (audioElapsed >= allowedSec - 0.004 || wallElapsedSec >= wallDurationSec + 0.04 || dom.audio.ended) {
+                            if ((dom.audio.currentTime || 0) >= targetEnd - 0.015 || dom.audio.ended) {
                                 stopPartyPlayerLocalAudio();
                                 return;
                             }
@@ -12134,11 +11850,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         state.rafId = requestAnimationFrame(tick);
                         state.stopTimeoutId = setTimeout(() => {
                             if (mySession === state.playSessionId) stopPartyPlayerLocalAudio();
-                        }, Math.round(wallDurationSec * 1000) + 50);
+                        }, Math.round((allowedSec / rate) * 1000) + 160);
                     } else {
-                        const fullDur = Number.isFinite(dom.audio.duration) && dom.audio.duration > 0 ? dom.audio.duration : 30;
-                        if (fadeOn) scheduleFullFadeIn(false, Math.max(0, fullDur - (dom.audio.currentTime || 0)));
-                        else setEnvelopeLevelImmediate(1);
                         dom.audio.addEventListener('ended', () => {
                             if (mySession === state.playSessionId) stopPartyPlayerLocalAudio();
                         }, { once: true });
