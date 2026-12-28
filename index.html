@@ -3806,7 +3806,7 @@
                     <div class="source-tabs" role="tablist" aria-label="เลือกแหล่งดึงเพลง">
                         <button type="button" class="source-tab active" data-source-tab="artist" role="tab" aria-selected="true">🎤 ค้นหาศิลปิน</button>
                         <button type="button" class="source-tab" data-source-tab="era" role="tab" aria-selected="false">🕰️ ฮิตตามยุค</button>
-                        <button type="button" class="source-tab" data-source-tab="apple" role="tab" aria-selected="false">🔗 ลิงก์ Apple</button>
+                        <button type="button" class="source-tab" data-source-tab="apple" role="tab" aria-selected="false">🔗 ลิงก์เพลง</button>
                         <button type="button" class="source-tab" data-source-tab="paste" role="tab" aria-selected="false">📋 วางรายชื่อ</button>
                     </div>
 
@@ -3865,37 +3865,36 @@
                         </div>
                     </div>
 
-                    <!-- Source 3: Apple Music URL Import -->
+                    <!-- Source 3: Apple Music & Spotify URL Import -->
                     <div id="source-pane-apple" class="source-pane" role="tabpanel">
-                        <label class="search-label" for="apple-url-input">วางลิงก์ Apple Music (อัลบั้ม / ศิลปิน / เพลย์ลิสต์)</label>
+                        <label class="search-label" for="apple-url-input">วางลิงก์ Spotify หรือ Apple Music (อัลบั้ม / ศิลปิน)</label>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
                             <input type="url" id="apple-url-input" class="text-input" style="flex:1; min-width:220px; padding:12px 14px;"
-                                placeholder="https://music.apple.com/th/album/.../1234567890" autocomplete="off" spellcheck="false">
+                                placeholder="https://open.spotify.com/album/... หรือ https://music.apple.com/th/album/..." autocomplete="off" spellcheck="false">
                             <button type="button" id="apple-import-btn" class="btn btn-primary" style="padding:12px 18px;">📥 ดึงเพลง</button>
                         </div>
                         <div id="apple-import-status"></div>
                         <div class="source-hint-box">
-                            💡 รองรับลิงก์ที่มีเลข ID ท้ายลิงก์ เช่น <code>.../album/ชื่ออัลบั้ม/1440857781</code> หรือ <code>.../artist/.../123456</code> โดยระบบจะเรียก iTunes Lookup API อัตโนมัติ<br>
-                            ⚠️ สำหรับลิงก์เพลย์ลิสต์แบบ <code>pl.u-...</code> ที่ Apple Music ปิด API สาธารณะ แนะนำให้คัดลอกรายชื่อเพลงไปวางในแท็บ <strong>📋 วางรายชื่อ</strong> แทนได้เลย
+                            🎧 <strong>Spotify</strong>: รองรับลิงก์ <strong>อัลบั้ม (Album)</strong> และ <strong>ศิลปิน (Artist)</strong> ทันที! ส่วน <strong>เพลย์ลิสต์ Spotify</strong> แค่เปิดในแอป Spotify บนคอม กด <code>Cmd+A</code> → <code>Cmd+C</code> แล้วแปะลงแท็บ <strong>📋 วางรายชื่อ</strong> ได้เลย<br>
+                            🍎 <strong>Apple Music</strong>: รองรับลิงก์อัลบั้มและศิลปินที่มีเลข ID ท้ายลิงก์ เช่น <code>.../album/.../1440857781</code>
                         </div>
                     </div>
 
-                    <!-- Source 4: Paste Song List -->
+                    <!-- Source 4: Paste Song List (Text or Spotify Track URLs) -->
                     <div id="source-pane-paste" class="source-pane" role="tabpanel">
-                        <label class="search-label" for="paste-songs-textarea">วางรายชื่อเพลงทีละบรรทัด (เช่น ชื่อเพลง - ศิลปิน)</label>
-                        <textarea id="paste-songs-textarea" class="paste-textarea" placeholder="วางรายชื่อเพลงที่อยากเล่นทีละบรรทัด เช่น:
+                        <label class="search-label" for="paste-songs-textarea">วางรายชื่อเพลง หรือก๊อปเพลงจากเพลย์ลิสต์ Spotify (Cmd+A → Cmd+C)</label>
+                        <textarea id="paste-songs-textarea" class="paste-textarea" placeholder="วางชื่อเพลงทีละบรรทัด หรือวางลิงก์เพลงจาก Spotify ก็ได้ เช่น:
 ฝนตกไหม - Three Man Down [Official MV]
 คิด(แต่ไม่)ถึง - Tilly Birds (Lyrics)
-1. ยินดีที่ไม่รู้จัก - 25hours
-ซ่อนกลิ่น - ปาล์มมี่ (Official Audio)
-เธอหมุนรอบฉัน ฉันหมุนรอบเธอ - Scrubb"></textarea>
+https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
+ซ่อนกลิ่น - ปาล์มมี่ (Official Audio)"></textarea>
                         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
                             <button type="button" id="paste-import-btn" class="btn btn-primary" style="flex:1;">🔍 ค้นหาและสร้างลิสต์เพลง</button>
                             <button type="button" id="paste-clear-btn" class="btn btn-ghost" style="padding:11px 14px;">ล้างข้อความ</button>
                         </div>
                         <div id="paste-import-status"></div>
                         <div class="source-hint-box">
-                            ✨ ระบบจะลบคำรบกวนในวงเล็บเช่น <code>[Official MV]</code>, <code>(Lyrics)</code>, <code>(Audio)</code> และเลขลำดับหน้าบรรทัดออกให้อัตโนมัติ ก่อนค้นหาใน iTunes API (แนะนำ 5–40 เพลง)
+                            ✨ รองรับทั้ง <strong>ลิงก์เพลง Spotify</strong> (จาก <code>Cmd+A</code> → <code>Cmd+C</code> ในเพลย์ลิสต์ Spotify บนคอม) และ <strong>ชื่อเพลง - ศิลปิน</strong> โดยระบบจะลบคำในวงเล็บเช่น <code>[Official MV]</code>, <code>(Lyrics)</code> ออกให้อัตโนมัติแล้วจับคู่เสียงจาก iTunes (แนะนำ 5–50 เพลง)
                         </div>
                     </div>
                 </div>
@@ -7340,12 +7339,171 @@
                 });
             }
 
+            function parseSpotifyUrl(raw) {
+                const s = String(raw || '').trim();
+                const webMatch = s.match(/open\.spotify\.com\/(?:intl-[a-z0-9-]+\/)?(track|album|artist|playlist)\/([A-Za-z0-9]+)/i);
+                if (webMatch) {
+                    const kind = webMatch[1].toLowerCase();
+                    const id = webMatch[2];
+                    return { kind, id, canonicalUrl: `https://open.spotify.com/${kind}/${id}` };
+                }
+                const uriMatch = s.match(/spotify:(track|album|artist|playlist):([A-Za-z0-9]+)/i);
+                if (uriMatch) {
+                    const kind = uriMatch[1].toLowerCase();
+                    const id = uriMatch[2];
+                    return { kind, id, canonicalUrl: `https://open.spotify.com/${kind}/${id}` };
+                }
+                return null;
+            }
+
+            async function fetchSpotifyOembed(canonicalUrl) {
+                const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(canonicalUrl)}`, { cache: 'force-cache' });
+                if (!res.ok) throw new Error('ไม่สามารถอ่านข้อมูลจาก Spotify ได้');
+                return await res.json();
+            }
+
+            async function importSpotifyLink(sp, rawInput) {
+                if (dom.appleImportStatus) dom.appleImportStatus.innerHTML = '';
+
+                if (sp.kind === 'playlist') {
+                    let plTitle = 'เพลย์ลิสต์ Spotify';
+                    try {
+                        const meta = await fetchSpotifyOembed(sp.canonicalUrl);
+                        if (meta && meta.title) plTitle = meta.title;
+                    } catch (_) { }
+                    if (dom.appleImportStatus) {
+                        dom.appleImportStatus.innerHTML = `
+                            <div class="status-box warning" style="flex-direction:column; align-items:flex-start; gap:8px;">
+                                <div>🎧 พบเพลย์ลิสต์ <strong>${escapeHtml(plTitle)}</strong><br>
+                                เนื่องจาก Spotify ปิดไม่ให้เว็บดึงรายชื่อเพลงจากลิงก์เพลย์ลิสต์โดยตรง ให้เปิดเพลย์ลิสต์นี้ในแอป Spotify บนคอม → กด <code>Cmd+A</code> (หรือ <code>Ctrl+A</code>) → <code>Cmd+C</code> แล้วแปะลงแท็บ <strong>📋 วางรายชื่อ</strong> ได้เลยครับ (ระบบแปลงลิงก์เพลง Spotify ให้อัตโนมัติ!)</div>
+                                <button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:0.82rem;" id="spotify-goto-paste-btn">ไปที่แท็บ 📋 วางรายชื่อ →</button>
+                            </div>`;
+                        const goBtn = document.getElementById('spotify-goto-paste-btn');
+                        if (goBtn) goBtn.addEventListener('click', () => switchSourceTab('paste'));
+                    }
+                    return;
+                }
+
+                if (sp.kind === 'track') {
+                    if (dom.appleImportStatus) {
+                        dom.appleImportStatus.innerHTML = `
+                            <div class="status-box warning" style="flex-direction:column; align-items:flex-start; gap:8px;">
+                                <div>ลิงก์นี้เป็นเพลงเดี่ยว 1 เพลง (เกมต้องการอย่างน้อย ${MIN_REQUIRED_TRACKS} เพลง) — ถ้าจะนำเข้าหลายเพลงจาก Spotify ให้วางลิงก์เพลงหลายๆ บรรทัดในแท็บ <strong>📋 วางรายชื่อ</strong> หรือวางลิงก์ <strong>อัลบั้ม / ศิลปิน</strong> แทนนะครับ</div>
+                                <button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:0.82rem;" id="spotify-goto-paste-btn">ไปที่แท็บ 📋 วางรายชื่อ →</button>
+                            </div>`;
+                        const goBtn = document.getElementById('spotify-goto-paste-btn');
+                        if (goBtn) goBtn.addEventListener('click', () => switchSourceTab('paste'));
+                    }
+                    return;
+                }
+
+                const mySeq = ++state.mixLoadSeq;
+                state.selectedArtist = {
+                    artistId: 'spotify_' + sp.kind + '_' + sp.id,
+                    artistName: '🎧 Spotify Import',
+                    primaryGenreName: 'นำเข้าจาก Spotify',
+                    isMix: sp.kind === 'album',
+                    sourceType: 'apple',
+                    sourceUrl: rawInput
+                };
+                state.artistTracks = [];
+                showScreen('lobby');
+
+                dom.lobbyLoading.style.display = 'block';
+                dom.lobbyError.style.display = 'none';
+                dom.lobbyReady.style.display = 'none';
+                dom.lobbyLoadingTitle.textContent = sp.kind === 'artist' ? 'กำลังดึงข้อมูลศิลปินจาก Spotify...' : 'กำลังดึงข้อมูลอัลบั้มจาก Spotify...';
+                dom.lobbyLoadingSub.textContent = 'กำลังอ่านชื่อจาก Spotify oEmbed และจับคู่เพลงใน iTunes...';
+
+                try {
+                    const meta = await fetchSpotifyOembed(sp.canonicalUrl);
+                    if (mySeq !== state.mixLoadSeq || state.screen !== 'lobby') return;
+                    const title = String((meta && meta.title) || '').trim();
+                    if (!title) throw new Error('ไม่พบชื่อศิลปินหรืออัลบั้มจากลิงก์นี้');
+
+                    if (sp.kind === 'artist') {
+                        dom.lobbyLoadingTitle.textContent = `กำลังค้นหาศิลปิน ${title}...`;
+                        const searchUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(title)}&country=th&entity=musicArtist&limit=10`;
+                        const data = await fetchItunesData(searchUrl, 12000);
+                        if (mySeq !== state.mixLoadSeq || state.screen !== 'lobby') return;
+                        const results = ((data && data.results) || []).filter((a) => a.wrapperType === 'artist' && a.artistId);
+                        if (results.length === 0) {
+                            showLobbyError(`ไม่พบศิลปิน <strong>${escapeHtml(title)}</strong> ใน iTunes Store ไทย`);
+                            return;
+                        }
+                        const normT = normalizeCompact(title);
+                        const best = results.find((a) => normalizeCompact(a.artistName) === normT) || results[0];
+                        await selectArtist({
+                            artistId: best.artistId,
+                            artistName: best.artistName,
+                            primaryGenreName: best.primaryGenreName || 'นำเข้าจาก Spotify'
+                        });
+                        return;
+                    }
+
+                    // sp.kind === 'album'
+                    dom.lobbyLoadingTitle.textContent = `กำลังดึงเพลงอัลบั้ม "${title}"...`;
+                    const albSearchUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(title)}&country=th&entity=album&limit=10`;
+                    const albData = await fetchItunesData(albSearchUrl, 12000);
+                    if (mySeq !== state.mixLoadSeq || state.screen !== 'lobby') return;
+                    const albums = ((albData && albData.results) || []).filter((a) => a.collectionId);
+                    if (albums.length === 0) {
+                        showLobbyError(`ไม่พบอัลบั้ม <strong>${escapeHtml(title)}</strong> ใน iTunes Store ไทย`);
+                        return;
+                    }
+                    const normTitle = normalizeCompact(title);
+                    const bestAlb = albums.find((a) => normalizeCompact(a.collectionName) === normTitle)
+                        || albums.find((a) => normalizeCompact(a.collectionName).includes(normTitle))
+                        || albums[0];
+
+                    const lookupUrl = `https://itunes.apple.com/lookup?id=${encodeURIComponent(bestAlb.collectionId)}&entity=song&country=th&limit=200`;
+                    const lookupData = await fetchItunesData(lookupUrl, 14000);
+                    if (mySeq !== state.mixLoadSeq || state.screen !== 'lobby') return;
+
+                    const rawTracks = [];
+                    let rank = 0;
+                    for (const item of ((lookupData && lookupData.results) || [])) {
+                        const track = buildNormalizedTrackFromItunes(item, rank);
+                        if (track) { rawTracks.push(track); rank++; }
+                    }
+                    const importedTitle = `🎧 ${bestAlb.collectionName || title}`;
+                    const uniqueArtists = new Set(rawTracks.map((t) => normalizeCompact(t.artistName))).size;
+                    state.selectedArtist.artistName = importedTitle;
+                    state.selectedArtist.isMix = uniqueArtists > 1;
+
+                    await finalizeImportedTracks(rawTracks, {
+                        seq: mySeq,
+                        title: importedTitle,
+                        badge: bestAlb.artistName ? `${bestAlb.artistName} • Spotify` : 'นำเข้าจาก Spotify',
+                        emptyHint: 'อัลบั้มนี้อาจเป็นซิงเกิลที่มีน้อยกว่า 5 เพลง ลองวางลิงก์อัลบั้มเต็มหรือลิงก์ศิลปินแทนนะครับ'
+                    });
+                } catch (err) {
+                    if (mySeq !== state.mixLoadSeq || state.screen !== 'lobby') return;
+                    showLobbyError(`<strong>ดึงข้อมูลจาก Spotify ไม่สำเร็จ</strong><br>สาเหตุ: ${escapeHtml((err && err.message) || 'เชื่อมต่อไม่สำเร็จ')}`);
+                }
+            }
+
             async function importAppleMusicLink(rawUrl) {
                 const input = String(rawUrl || '').trim();
                 if (!input) {
                     if (dom.appleImportStatus) {
-                        dom.appleImportStatus.innerHTML = '<div class="status-box warning">กรุณาวางลิงก์ Apple Music ก่อนกดดึงเพลง</div>';
+                        dom.appleImportStatus.innerHTML = '<div class="status-box warning">กรุณาวางลิงก์ Spotify หรือ Apple Music ก่อนกดดึงเพลง</div>';
                     }
+                    return;
+                }
+
+                // If user pasted multiple Spotify track links in the URL box, route straight to bulk paste importer!
+                const allSpTracks = input.match(/open\.spotify\.com\/(?:intl-[a-z0-9-]+\/)?track\/[A-Za-z0-9]+/gi);
+                if (allSpTracks && allSpTracks.length >= MIN_REQUIRED_TRACKS) {
+                    if (dom.pasteSongsTextarea) dom.pasteSongsTextarea.value = allSpTracks.map((u) => 'https://' + u).join('\n');
+                    importPastedSongList(allSpTracks.map((u) => 'https://' + u).join('\n'));
+                    return;
+                }
+
+                // Detect Spotify URL
+                const sp = parseSpotifyUrl(input);
+                if (sp) {
+                    await importSpotifyLink(sp, input);
                     return;
                 }
 
@@ -7375,7 +7533,7 @@
 
                 if (!numericId) {
                     if (dom.appleImportStatus) {
-                        dom.appleImportStatus.innerHTML = '<div class="status-box error">ไม่พบเลข ID ท้ายลิงก์ Apple Music (ตัวอย่าง: <code>https://music.apple.com/th/album/.../1440857781</code>)</div>';
+                        dom.appleImportStatus.innerHTML = '<div class="status-box error">ไม่รองรับรูปแบบลิงก์นี้ กรุณาวางลิงก์ Spotify (<code>open.spotify.com/album/...</code> หรือ <code>/artist/...</code>) หรือ Apple Music (<code>music.apple.com/...</code>)</div>';
                     }
                     return;
                 }
@@ -7449,25 +7607,41 @@
             }
 
             async function importPastedSongList(rawText) {
-                const lines = String(rawText || '')
+                // Split newlines AND also split space-separated Spotify URLs if pasted on one line
+                const rawEntries = String(rawText || '')
+                    .replace(/(https?:\/\/open\.spotify\.com\/)/gi, '\n$1')
                     .split(/\r?\n/)
-                    .map(cleanPastedSongLine)
-                    .filter((l) => l.length >= 2);
+                    .map((l) => l.trim())
+                    .filter(Boolean);
 
-                if (lines.length < MIN_REQUIRED_TRACKS) {
+                const parsedEntries = [];
+                for (const line of rawEntries) {
+                    const sp = parseSpotifyUrl(line);
+                    if (sp && sp.kind === 'track') {
+                        parsedEntries.push({ type: 'spotifyTrack', sp, raw: line });
+                    } else if (!sp) {
+                        const cleaned = cleanPastedSongLine(line);
+                        if (cleaned.length >= 2) parsedEntries.push({ type: 'text', text: cleaned });
+                    }
+                }
+
+                if (parsedEntries.length < MIN_REQUIRED_TRACKS) {
                     if (dom.pasteImportStatus) {
-                        dom.pasteImportStatus.innerHTML = `<div class="status-box warning">กรุณาวางรายชื่อเพลงอย่างน้อย ${MIN_REQUIRED_TRACKS} บรรทัด (ตอนนี้มี ${lines.length} บรรทัด)</div>`;
+                        dom.pasteImportStatus.innerHTML = `<div class="status-box warning">กรุณาวางรายชื่อเพลงหรือลิงก์เพลง Spotify อย่างน้อย ${MIN_REQUIRED_TRACKS} รายการ (ตอนนี้มี ${parsedEntries.length} รายการ)</div>`;
                     }
                     return;
                 }
 
                 if (dom.pasteImportStatus) dom.pasteImportStatus.innerHTML = '';
-                const cappedLines = lines.slice(0, 50);
+                const cappedEntries = parsedEntries.slice(0, 50);
+                const spotifyCount = cappedEntries.filter((e) => e.type === 'spotifyTrack').length;
                 const mySeq = ++state.mixLoadSeq;
                 state.selectedArtist = {
                     artistId: 'paste_' + Date.now(),
-                    artistName: `📋 เพลย์ลิสต์ที่วางเอง (${cappedLines.length} รายการ)`,
-                    primaryGenreName: 'วางรายชื่อเพลงเอง',
+                    artistName: spotifyCount > 0
+                        ? `🎧 เพลย์ลิสต์จาก Spotify (${cappedEntries.length} เพลง)`
+                        : `📋 เพลย์ลิสต์ที่วางเอง (${cappedEntries.length} รายการ)`,
+                    primaryGenreName: spotifyCount > 0 ? 'นำเข้าจาก Spotify' : 'วางรายชื่อเพลงเอง',
                     isMix: true,
                     sourceType: 'paste',
                     sourceText: rawText
@@ -7478,15 +7652,28 @@
                 dom.lobbyLoading.style.display = 'block';
                 dom.lobbyError.style.display = 'none';
                 dom.lobbyReady.style.display = 'none';
-                dom.lobbyLoadingTitle.textContent = `กำลังค้นหา ${cappedLines.length} เพลงจากรายชื่อที่วาง...`;
-                dom.lobbyLoadingSub.textContent = `กำลังจับคู่เพลงใน iTunes (0/${cappedLines.length})`;
+                dom.lobbyLoadingTitle.textContent = spotifyCount > 0
+                    ? `กำลังแปลง ${cappedEntries.length} ลิงก์เพลงจาก Spotify...`
+                    : `กำลังค้นหา ${cappedEntries.length} เพลงจากรายชื่อที่วาง...`;
+                dom.lobbyLoadingSub.textContent = `กำลังจับคู่เพลงใน iTunes (0/${cappedEntries.length})`;
 
                 const foundTracks = [];
                 let done = 0;
 
-                for (let i = 0; i < cappedLines.length; i += 3) {
-                    const batch = cappedLines.slice(i, i + 3);
-                    const batchRes = await Promise.allSettled(batch.map(async (cleanLine, offset) => {
+                for (let i = 0; i < cappedEntries.length; i += 3) {
+                    const batch = cappedEntries.slice(i, i + 3);
+                    const batchRes = await Promise.allSettled(batch.map(async (entry, offset) => {
+                        let cleanLine = '';
+                        if (entry.type === 'spotifyTrack') {
+                            try {
+                                const meta = await fetchSpotifyOembed(entry.sp.canonicalUrl);
+                                cleanLine = cleanPastedSongLine((meta && meta.title) || '');
+                            } catch (_) { return null; }
+                        } else {
+                            cleanLine = entry.text;
+                        }
+                        if (!cleanLine || cleanLine.length < 2) return null;
+
                         const parts = cleanLine.split(/\s+-\s+/).map((p) => p.trim()).filter(Boolean);
                         const titlePart = parts[0] || cleanLine;
                         const artistPart = parts.length >= 2 ? parts.slice(1).join(' ') : '';
@@ -7521,21 +7708,23 @@
                         done++;
                         if (r.status === 'fulfilled' && r.value) foundTracks.push(r.value);
                     });
-                    dom.lobbyLoadingSub.textContent = `กำลังจับคู่เพลงใน iTunes (${done}/${cappedLines.length} • พบแล้ว ${foundTracks.length} เพลง)`;
-                    if (i + 3 < cappedLines.length) await new Promise((r) => setTimeout(r, 240));
+                    dom.lobbyLoadingSub.textContent = `กำลังจับคู่เพลงใน iTunes (${done}/${cappedEntries.length} • พบแล้ว ${foundTracks.length} เพลง)`;
+                    if (i + 3 < cappedEntries.length) await new Promise((r) => setTimeout(r, 240));
                 }
 
                 if (mySeq !== state.mixLoadSeq || state.screen !== 'lobby') return;
 
                 const uniqueArtists = new Set(foundTracks.map((t) => normalizeCompact(t.artistName))).size;
                 state.selectedArtist.isMix = uniqueArtists > 1;
-                state.selectedArtist.artistName = `📋 เพลย์ลิสต์วางเอง (${foundTracks.length} เพลง)`;
+                state.selectedArtist.artistName = spotifyCount > 0
+                    ? `🎧 เพลย์ลิสต์ Spotify (${foundTracks.length} เพลง)`
+                    : `📋 เพลย์ลิสต์วางเอง (${foundTracks.length} เพลง)`;
 
                 await finalizeImportedTracks(foundTracks, {
                     seq: mySeq,
                     title: state.selectedArtist.artistName,
-                    badge: `จับคู่ได้ ${foundTracks.length}/${cappedLines.length} รายการ`,
-                    emptyHint: 'ลองใส่ชื่อศิลปินต่อท้ายแบบ "ชื่อเพลง - ศิลปิน" เช่น "ฝนตกไหม - Three Man Down" จะช่วยให้ค้นหาแม่นยำขึ้นครับ'
+                    badge: `จับคู่ได้ ${foundTracks.length}/${cappedEntries.length} รายการ`,
+                    emptyHint: 'ลองใส่ชื่อศิลปินต่อท้ายแบบ "ชื่อเพลง - ศิลปิน" เช่น "ฝนตกไหม - Three Man Down" หรือวางลิงก์เพลง Spotify หลายๆ บรรทัดดูนะครับ'
                 });
             }
 
