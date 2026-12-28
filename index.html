@@ -4085,7 +4085,14 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 <button type="button" class="rule-toggle-btn" data-rule-toggle="choiceMode" role="switch" aria-checked="false">
                                     <span class="rule-toggle-info">
                                         <span class="rule-toggle-title">🎲 โหมด 4 ช้อยส์</span>
-                                        <span class="rule-toggle-sub">ปิด = พิมพ์ตอบ (เปิดช้อยส์ระหว่างเล่นได้)</span>
+                                        <span class="rule-toggle-sub">เปิด = มี 4 ตัวเลือกทุกข้อ • ปิด = พิมพ์ตอบ</span>
+                                    </span>
+                                    <span class="rule-toggle-pill">ปิด</span>
+                                </button>
+                                <button type="button" class="rule-toggle-btn" data-rule-toggle="allowMidgameChoices" role="switch" aria-checked="false">
+                                    <span class="rule-toggle-info">
+                                        <span class="rule-toggle-title">🆘 ปุ่มเปิดช้อยส์กลางเกม</span>
+                                        <span class="rule-toggle-sub">อนุญาตให้กดขอเปิด 4 ช้อยส์ถ้านึกไม่ออก</span>
                                     </span>
                                     <span class="rule-toggle-pill">ปิด</span>
                                 </button>
@@ -4478,7 +4485,14 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                             <button type="button" class="rule-toggle-btn" data-rule-toggle="choiceMode" role="switch" aria-checked="false">
                                 <span class="rule-toggle-info">
                                     <span class="rule-toggle-title">🎲 โหมด 4 ช้อยส์</span>
-                                    <span class="rule-toggle-sub">ปิด = พิมพ์ตอบ (เปิดช้อยส์ระหว่างเล่นได้)</span>
+                                    <span class="rule-toggle-sub">เปิด = มี 4 ตัวเลือกทุกข้อ • ปิด = พิมพ์ตอบ</span>
+                                </span>
+                                <span class="rule-toggle-pill">ปิด</span>
+                            </button>
+                            <button type="button" class="rule-toggle-btn" data-rule-toggle="allowMidgameChoices" role="switch" aria-checked="false">
+                                <span class="rule-toggle-info">
+                                    <span class="rule-toggle-title">🆘 ปุ่มเปิดช้อยส์กลางเกม</span>
+                                    <span class="rule-toggle-sub">อนุญาตให้กดขอเปิด 4 ช้อยส์ถ้านึกไม่ออก</span>
                                 </span>
                                 <span class="rule-toggle-pill">ปิด</span>
                             </button>
@@ -5174,6 +5188,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
             const DEFAULT_RULES = {
                 choiceMode: false,
+                allowMidgameChoices: false,
                 enableItems: true,
                 enableSpecial: true,
                 enableStreak: true,
@@ -7737,7 +7752,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
             function syncRulesUI() {
                 const r = state.rules;
-                state.classicMode = !r.choiceMode && !r.enableItems && !r.enableSpecial && !r.enableStreak
+                state.classicMode = !r.choiceMode && !r.allowMidgameChoices && !r.enableItems && !r.enableSpecial && !r.enableStreak
                     && state.party.scoringMode !== 'coins' && state.party.potMode === 'off' && state.party.stageTimerSec === 0;
                 try { localStorage.setItem('guessSong_classicMode', state.classicMode ? '1' : '0'); } catch (_) { }
 
@@ -7778,6 +7793,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (preset === 'classic') {
                     state.rules = {
                         choiceMode: false,
+                        allowMidgameChoices: false,
                         enableItems: false,
                         enableSpecial: false,
                         enableStreak: false,
@@ -7789,6 +7805,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 } else if (preset === 'choices') {
                     state.rules = {
                         choiceMode: true,
+                        allowMidgameChoices: false,
                         enableItems: true,
                         enableSpecial: false,
                         enableStreak: true,
@@ -7799,6 +7816,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 } else {
                     state.rules = {
                         choiceMode: false,
+                        allowMidgameChoices: false,
                         enableItems: true,
                         enableSpecial: true,
                         enableStreak: true,
@@ -7828,9 +7846,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
             function renderSoloChoicesUI() {
                 if (!dom.soloChoicesGrid || !dom.soloTextAnswerWrap) return;
-                const active = Boolean(state.rules.choiceMode || state.soloChoicesUnlocked);
+                const active = Boolean(state.rules.choiceMode || (state.rules.allowMidgameChoices && state.soloChoicesUnlocked));
                 if (dom.soloOpenChoicesBtn) {
-                    dom.soloOpenChoicesBtn.style.display = active ? 'none' : 'inline-flex';
+                    dom.soloOpenChoicesBtn.style.display = (!active && Boolean(state.rules.allowMidgameChoices)) ? 'inline-flex' : 'none';
                 }
                 if (!active) {
                     dom.soloChoicesGrid.style.display = 'none';
@@ -9405,6 +9423,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const src = (input && typeof input === 'object') ? input : {};
                     return {
                         choiceMode: typeof src.choiceMode === 'boolean' ? src.choiceMode : Boolean(fb.choiceMode),
+                        allowMidgameChoices: typeof src.allowMidgameChoices === 'boolean' ? src.allowMidgameChoices : Boolean(fb.allowMidgameChoices),
                         enableItems: typeof src.enableItems === 'boolean' ? src.enableItems : Boolean(fb.enableItems),
                         enableSpecial: typeof src.enableSpecial === 'boolean' ? src.enableSpecial : Boolean(fb.enableSpecial),
                         enableStreak: typeof src.enableStreak === 'boolean' ? src.enableStreak : Boolean(fb.enableStreak),
@@ -9595,7 +9614,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
                     if (role === 'player' && playerId && room.players.has(playerId)) {
                         const me = room.players.get(playerId);
-                        if (room.status === 'guess' && cur && (room.rules.choiceMode || me.unlockedChoices)) {
+                        if (room.status === 'guess' && cur && (room.rules.choiceMode || (room.rules.allowMidgameChoices && me.unlockedChoices))) {
                             if (!Array.isArray(cur.choices) || cur.choices.length < 2) {
                                 cur.choices = buildP2PChoices(cur, room.catalog);
                             }
@@ -9906,6 +9925,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         if (room.status !== 'guess') return { ok: false, error: 'ใช้ได้เฉพาะตอนกำลังทายเพลง' };
                         if (player.solved || player.passedQuestion) return { ok: false, error: 'คุณจบข้อนี้ไปแล้ว' };
                         if (item === 'openChoices') {
+                            if (!room.rules.allowMidgameChoices) return { ok: false, error: 'ห้องนี้ปิดปุ่มขอเปิด 4 ช้อยส์กลางเกมไว้' };
                             player.unlockedChoices = true;
                             broadcast();
                             return { ok: true, item: 'openChoices' };
@@ -11460,10 +11480,10 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 const rules = (snap && snap.rules) || {};
                 const me = (snap && snap.me) || {};
                 const choices = (snap && Array.isArray(snap.currentChoices)) ? snap.currentChoices : [];
-                const active = Boolean((rules.choiceMode || me.unlockedChoices) && choices.length > 0);
+                const active = Boolean((rules.choiceMode || (rules.allowMidgameChoices && me.unlockedChoices)) && choices.length > 0);
 
                 if (dom.ppOpenChoicesBtn) {
-                    dom.ppOpenChoicesBtn.style.display = active ? 'none' : 'inline-flex';
+                    dom.ppOpenChoicesBtn.style.display = (!active && Boolean(rules.allowMidgameChoices)) ? 'inline-flex' : 'none';
                 }
 
                 if (!active) {
@@ -11697,7 +11717,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         dom.ppLockedBox.style.display = 'none';
                         dom.ppInputSection.style.display = 'block';
                         renderPartyPlayerChoicesUI(snap);
-                        const choicesOn = Boolean(((snap.rules && snap.rules.choiceMode) || me.unlockedChoices) && Array.isArray(snap.currentChoices) && snap.currentChoices.length > 0);
+                        const choicesOn = Boolean(((snap.rules && snap.rules.choiceMode) || (snap.rules && snap.rules.allowMidgameChoices && me.unlockedChoices)) && Array.isArray(snap.currentChoices) && snap.currentChoices.length > 0);
                         if (!choicesOn) {
                             renderPartyPlayerSongList(dom.ppAnswerInput.value, { resetScroll: isNewQuestion });
                         }
@@ -12001,7 +12021,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
             // 4-Choice events (Solo + Party Player)
             if (dom.soloOpenChoicesBtn) {
                 dom.soloOpenChoicesBtn.addEventListener('click', () => {
-                    if (state.phase !== 'guess') return;
+                    if (state.phase !== 'guess' || !state.rules.allowMidgameChoices) return;
                     state.soloChoicesUnlocked = true;
                     closeAutocomplete();
                     if (dom.songAnswerInput) dom.songAnswerInput.blur();
@@ -12023,6 +12043,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
             }
             if (dom.ppOpenChoicesBtn) {
                 dom.ppOpenChoicesBtn.addEventListener('click', () => {
+                    const snap = state.party.snapshot;
+                    if (!snap || !snap.rules || !snap.rules.allowMidgameChoices) return;
                     if (dom.ppAnswerInput) dom.ppAnswerInput.blur();
                     usePartyPlayerItem('openChoices');
                 });
@@ -12226,6 +12248,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
             } else if (savedRulesObj && typeof savedRulesObj === 'object') {
                 state.rules = {
                     choiceMode: Boolean(savedRulesObj.choiceMode),
+                    allowMidgameChoices: Boolean(savedRulesObj.allowMidgameChoices),
                     enableItems: savedRulesObj.enableItems !== false,
                     enableSpecial: savedRulesObj.enableSpecial !== false,
                     enableStreak: savedRulesObj.enableStreak !== false,
