@@ -363,6 +363,33 @@
             line-height: 1.55;
         }
 
+        .cloud-status {
+            margin-bottom: 14px;
+            padding: 10px 14px;
+            border-radius: 13px;
+            font-size: 0.84rem;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cloud-status.ok {
+            border-color: rgba(52, 211, 153, 0.35);
+            background: rgba(52, 211, 153, 0.08);
+            color: #a7f3d0;
+        }
+
+        .cloud-status.warn {
+            border-color: rgba(251, 191, 36, 0.35);
+            background: rgba(251, 191, 36, 0.08);
+            color: #fde68a;
+        }
+
         @media (max-width: 640px) {
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
             .pin-input { font-size: 16px; }
@@ -420,6 +447,8 @@
             </div>
         </header>
 
+        <div id="cloud-status" class="cloud-status">กำลังตรวจสอบการเชื่อมต่อ...</div>
+
         <section class="stats-grid" id="stats-grid">
             <div class="stat-card">
                 <div class="stat-label">จำนวนรอบทั้งหมด</div>
@@ -449,7 +478,7 @@
         <div id="logs-list" class="logs-list"></div>
 
         <div class="note-bar">
-            💡 บันทึกทุกเกมที่เล่นหรือเปิดห้องปาร์ตี้บนเบราว์เซอร์นี้ (รวมรายชื่อเพื่อนและคะแนนทุกคนในห้องปาร์ตี้) อัตโนมัติ • หน้านี้ซ่อนไว้เฉพาะทาง <code>/log</code> และไม่แสดงบนหน้าหลักของเกม
+            💡 ระบบจะบันทึกทุกเกมที่เล่นเดี่ยวและห้องปาร์ตี้ (รวมชื่อผู้เล่นทุกคนและคะแนน) อัตโนมัติ • เมื่อเชื่อม Google Sheets Cloud Log แล้วจะรวมประวัติจากเครื่องของคนอื่นทั้งหมดมาแสดงที่นี่ด้วย • หน้านี้ซ่อนไว้เฉพาะทาง <code>/log</code> และไม่แสดงบนหน้าหลักของเกม
         </div>
     </main>
 
@@ -457,7 +486,10 @@
         (function () {
             const STORAGE_KEY = 'halfsec_game_logs_v1';
             const SESSION_KEY = 'halfsec_log_unlocked_v1';
+            const SESSION_PIN_KEY = 'halfsec_log_pin_v1';
             const EXPECTED_HASH = 'bc49dea014bf83f8';
+            // วาง URL Web App ของ Google Apps Script ที่นี่ (ลิงก์เดียวกับใน index.html)
+            const CLOUD_LOG_URL = '';
 
             function pinHash(s) {
                 let h1 = 2166136261 >>> 0, h2 = 5381 >>> 0;
@@ -476,11 +508,13 @@
             const pinDots = document.querySelectorAll('#pin-dots .pin-dot');
             const pinError = document.getElementById('pin-error');
             const dashboard = document.getElementById('dashboard');
+            const cloudStatus = document.getElementById('cloud-status');
             const logsList = document.getElementById('logs-list');
             const searchInput = document.getElementById('search-input');
 
             let allLogs = [];
             let currentFilter = 'all';
+            let unlockedPin = '';
 
             function escapeHtml(s) {
                 return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -499,7 +533,11 @@
                     return;
                 }
                 if (pinHash(clean) === EXPECTED_HASH) {
-                    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (_) { }
+                    unlockedPin = clean;
+                    try {
+                        sessionStorage.setItem(SESSION_KEY, '1');
+                        sessionStorage.setItem(SESSION_PIN_KEY, clean);
+                    } catch (_) { }
                     unlockDashboard();
                 } else {
                     pinError.textContent = 'รหัสผ่านไม่ถูกต้อง';
@@ -514,7 +552,11 @@
             }
 
             function lockDashboard() {
-                try { sessionStorage.removeItem(SESSION_KEY); } catch (_) { }
+                unlockedPin = '';
+                try {
+                    sessionStorage.removeItem(SESSION_KEY);
+                    sessionStorage.removeItem(SESSION_PIN_KEY);
+                } catch (_) { }
                 dashboard.style.display = 'none';
                 lockScreen.style.display = 'flex';
                 pinInput.value = '';
@@ -527,6 +569,12 @@
                 lockScreen.style.display = 'none';
                 dashboard.style.display = 'block';
                 await loadLogs();
+            }
+
+            function setCloudStatus(cls, html) {
+                if (!cloudStatus) return;
+                cloudStatus.className = 'cloud-status' + (cls ? ' ' + cls : '');
+                cloudStatus.innerHTML = html;
             }
 
             async function loadLogs() {
@@ -550,6 +598,26 @@
                             }
                         }
                     } catch (_) { }
+                }
+
+                // Fetch centralized Cloud Logs (Google Sheets Apps Script) from ALL players/devices
+                if (CLOUD_LOG_URL && /^https?:\/\//i.test(CLOUD_LOG_URL)) {
+                    setCloudStatus('', '☁️ กำลังโหลดบันทึกจากทุกเครื่อง...');
+                    try {
+                        const sep = CLOUD_LOG_URL.includes('?') ? '&' : '?';
+                        const res = await fetch(`${CLOUD_LOG_URL}${sep}pin=${encodeURIComponent(unlockedPin)}`, { cache: 'no-store' });
+                        const data = await res.json();
+                        if (data && data.ok && Array.isArray(data.logs)) {
+                            data.logs.forEach((x) => { if (x && x.id) byId.set(x.id, x); });
+                            setCloudStatus('ok', `<span>☁️ เชื่อมต่อ Cloud Log แล้ว — รวมข้อมูลจากทุกเครื่อง (${data.logs.length} รอบบน Cloud)</span>`);
+                        } else {
+                            setCloudStatus('warn', `<span>⚠️ โหลด Cloud Log ไม่สำเร็จ: ${escapeHtml((data && data.error) || 'ตรวจสอบ PIN หรือการตั้งค่า Apps Script')}</span>`);
+                        }
+                    } catch (_) {
+                        setCloudStatus('warn', '<span>⚠️ เชื่อมต่อ Cloud Log ไม่ได้ชั่วคราว (แสดงข้อมูลในเครื่องนี้แทน)</span>');
+                    }
+                } else {
+                    setCloudStatus('warn', '<span>📱 โหมดเฉพาะเครื่องนี้ — ยังไม่ได้ใส่ลิงก์ Google Apps Script เพื่อดึง Log จากเครื่องคนอื่น</span>');
                 }
 
                 allLogs = Array.from(byId.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
@@ -729,17 +797,32 @@
             });
 
             document.getElementById('clear-logs-btn').addEventListener('click', async () => {
-                if (!confirm('ต้องการล้างประวัติการเล่นทั้งหมดใช่ไหม?')) return;
+                const msg = CLOUD_LOG_URL
+                    ? 'ต้องการล้างประวัติการเล่นทั้งหมด (รวมบน Google Sheets Cloud Log) ใช่ไหม?'
+                    : 'ต้องการล้างประวัติการเล่นทั้งหมดใช่ไหม?';
+                if (!confirm(msg)) return;
                 try { localStorage.removeItem(STORAGE_KEY); } catch (_) { }
                 if (location.protocol !== 'file:') {
                     try { await fetch('/api/logs', { method: 'DELETE' }); } catch (_) { }
+                }
+                if (CLOUD_LOG_URL && /^https?:\/\//i.test(CLOUD_LOG_URL)) {
+                    try {
+                        await fetch(CLOUD_LOG_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({ action: 'clear', pin: unlockedPin })
+                        });
+                    } catch (_) { }
                 }
                 await loadLogs();
             });
 
             // Restore session if unlocked in this tab
             try {
-                if (sessionStorage.getItem(SESSION_KEY) === '1') unlockDashboard();
+                if (sessionStorage.getItem(SESSION_KEY) === '1') {
+                    unlockedPin = sessionStorage.getItem(SESSION_PIN_KEY) || '';
+                    if (unlockedPin) unlockDashboard();
+                }
             } catch (_) { }
         })();
     </script>

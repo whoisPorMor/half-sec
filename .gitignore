@@ -1,5 +1,6 @@
 .DS_Store
 game-logs.json
+google-apps-script-logs.gs
 indexรวม.html
 indexTMD.html
 server.js
