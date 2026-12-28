@@ -4156,6 +4156,14 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                     </span>
                                     <span class="rule-toggle-pill">เปิด</span>
                                 </button>
+                                <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableAudioFade"
+                                    role="switch" aria-checked="true">
+                                    <span class="rule-toggle-info">
+                                        <span class="rule-toggle-title">🔉 เฟดเสียงเข้า-ออก</span>
+                                        <span class="rule-toggle-sub">เปิด = นุ่มหูไม่ตัดโชะ • ปิด = เสียงสดตรงเป๊ะ</span>
+                                    </span>
+                                    <span class="rule-toggle-pill">เปิด</span>
+                                </button>
                             </div>
                         </div>
 
@@ -4568,6 +4576,14 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                                 <span class="rule-toggle-info">
                                     <span class="rule-toggle-title">🔥 โบนัสสตรีคต่อเนื่อง</span>
                                     <span class="rule-toggle-sub">ตอบถูกติดกันได้แต้ม/เหรียญโบนัส</span>
+                                </span>
+                                <span class="rule-toggle-pill">เปิด</span>
+                            </button>
+                            <button type="button" class="rule-toggle-btn is-on" data-rule-toggle="enableAudioFade"
+                                role="switch" aria-checked="true">
+                                <span class="rule-toggle-info">
+                                    <span class="rule-toggle-title">🔉 เฟดเสียงเข้า-ออก</span>
+                                    <span class="rule-toggle-sub">เปิด = นุ่มหูไม่ตัดโชะ • ปิด = เสียงสดตรงเป๊ะ</span>
                                 </span>
                                 <span class="rule-toggle-pill">เปิด</span>
                             </button>
@@ -5275,6 +5291,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 enableItems: true,
                 enableSpecial: true,
                 enableStreak: true,
+                enableAudioFade: true,
                 autoAdvanceWrong: true
             };
 
@@ -7873,6 +7890,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
             }
 
             function applyRulePreset(preset) {
+                const keepFade = state.rules.enableAudioFade !== false;
                 if (preset === 'classic') {
                     state.rules = {
                         choiceMode: false,
@@ -7880,6 +7898,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         enableItems: false,
                         enableSpecial: false,
                         enableStreak: false,
+                        enableAudioFade: keepFade,
                         autoAdvanceWrong: false
                     };
                     if (state.party.scoringMode === 'coins') selectPartyScoringMode('first');
@@ -7892,6 +7911,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         enableItems: true,
                         enableSpecial: false,
                         enableStreak: true,
+                        enableAudioFade: keepFade,
                         autoAdvanceWrong: true
                     };
                     if (state.party.scoringMode === 'coins') selectPartyScoringMode('first');
@@ -7903,6 +7923,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         enableItems: true,
                         enableSpecial: true,
                         enableStreak: true,
+                        enableAudioFade: keepFade,
                         autoAdvanceWrong: true
                     };
                 }
@@ -8403,13 +8424,18 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 }
             }
 
-            // Unlock AudioContext on first user interaction (essential for iOS Safari)
+            function isAudioFadeEnabled() {
+                return Boolean(state.rules && state.rules.enableAudioFade);
+            }
+
+            // Unlock AudioContext on first user interaction only when audio fade is enabled
             ['pointerdown', 'touchstart', 'keydown'].forEach((evName) => {
-                document.addEventListener(evName, () => { ensureAudioGraph(); }, { once: true, passive: true });
+                document.addEventListener(evName, () => { if (isAudioFadeEnabled()) ensureAudioGraph(); }, { once: true, passive: true });
             });
 
             function stopAudio(opts) {
-                const smooth = Boolean(opts && opts.smooth) && state.isAudioPlaying && !dom.audio.paused;
+                const fadeOn = isAudioFadeEnabled();
+                const smooth = fadeOn && Boolean(opts && opts.smooth) && state.isAudioPlaying && !dom.audio.paused;
                 state.playSessionId++;
                 const myStopSession = state.playSessionId;
                 state.playbackMode = 'idle';
@@ -8440,9 +8466,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         if (!audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
                     }, Math.round(AUDIO_MANUAL_FADE_SEC * 1000) + 15);
                 } else {
-                    setEnvelopeLevelImmediate(0);
+                    if (fadeOn) setEnvelopeLevelImmediate(0);
                     try { dom.audio.pause(); } catch (_) { }
-                    if (!audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
+                    if (!fadeOn || !audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
                 }
             }
 
@@ -8511,7 +8537,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 setVisualPlaybackProgress(0);
 
                 try {
-                    await resumeAudioContextIfNeeded();
+                    const fadeOn = isAudioFadeEnabled();
+                    if (fadeOn) await resumeAudioContextIfNeeded();
+                    else setEnvelopeLevelImmediate(1);
                     if (mySession !== state.playSessionId) return;
 
                     if (state.loadedPreviewUrl !== track.previewUrl) {
@@ -8539,7 +8567,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     dom.audio.playbackRate = rate;
                     state.playbackMode = 'clip';
 
-                    setEnvelopeLevelImmediate(0);
+                    setEnvelopeLevelImmediate(fadeOn ? 0 : 1);
                     const prePlayTime = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : state.currentClipStart;
                     await dom.audio.play();
                     if (mySession !== state.playSessionId) { dom.audio.pause(); return; }
@@ -8547,7 +8575,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const startedOk = await waitForAudioPlaybackStart(dom.audio, prePlayTime, mySession);
                     if (!startedOk || mySession !== state.playSessionId) { dom.audio.pause(); return; }
 
-                    scheduleClipFadeEnvelope(wallDurationSec);
+                    if (fadeOn) scheduleClipFadeEnvelope(wallDurationSec);
+                    else setEnvelopeLevelImmediate(1);
 
                     state.isAudioPlaying = true;
                     setPlayIcon(true);
@@ -8558,9 +8587,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
                     const finishClipCleanly = () => {
                         if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
-                        setEnvelopeLevelImmediate(0);
+                        if (fadeOn) setEnvelopeLevelImmediate(0);
                         try { dom.audio.pause(); } catch (_) { }
-                        if (!audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
+                        if (!fadeOn || !audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
                         state.isAudioPlaying = false;
                         state.playbackMode = 'idle';
                         if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
@@ -8576,7 +8605,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         const elapsed = audioElapsed > 0 ? audioElapsed : Math.min(wallElapsedSec * rate, allowedSec);
                         setVisualPlaybackProgress(elapsed / allowedSec);
 
-                        if (!audioEnv.useWebAudio) {
+                        if (fadeOn && !audioEnv.useWebAudio) {
                             try { dom.audio.volume = computeClipEnvelopeGain(wallElapsedSec, wallDurationSec); } catch (_) { }
                         }
 
@@ -8616,7 +8645,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 dom.audio.playbackRate = 1;
 
                 try {
-                    await resumeAudioContextIfNeeded();
+                    const fadeOn = isAudioFadeEnabled();
+                    if (fadeOn) await resumeAudioContextIfNeeded();
+                    else setEnvelopeLevelImmediate(1);
                     if (mySession !== state.playSessionId) return;
 
                     if (!alreadyPlaying) {
@@ -8632,14 +8663,15 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         }
                         await seekAudioAccurately(dom.audio, resumeAt, mySession);
                         if (mySession !== state.playSessionId) return;
-                        setEnvelopeLevelImmediate(0);
+                        setEnvelopeLevelImmediate(fadeOn ? 0 : 1);
                         await dom.audio.play();
                         if (mySession !== state.playSessionId) { dom.audio.pause(); setEnvelopeLevelImmediate(1); return; }
                     }
 
                     const fullDur = Number.isFinite(dom.audio.duration) && dom.audio.duration > 0 ? dom.audio.duration : 30;
                     const remSec = Math.max(0, fullDur - (dom.audio.currentTime || 0));
-                    scheduleFullFadeIn(alreadyPlaying, remSec);
+                    if (fadeOn) scheduleFullFadeIn(alreadyPlaying, remSec);
+                    else setEnvelopeLevelImmediate(1);
                     const fullStartWall = performance.now();
 
                     state.isAudioPlaying = true;
@@ -8653,7 +8685,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         dom.revealTimeCur.textContent = formatSec(cur);
                         dom.revealTimeDur.textContent = formatSec(dur);
 
-                        if (!audioEnv.useWebAudio) {
+                        if (fadeOn && !audioEnv.useWebAudio) {
                             const sinceStart = (performance.now() - fullStartWall) / 1000;
                             const rem = Math.max(0, dur - cur);
                             let vol = 1;
@@ -11541,7 +11573,9 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 if (btn) btn.textContent = 'กำลังโหลด...';
 
                 try {
-                    await resumeAudioContextIfNeeded();
+                    const fadeOn = isAudioFadeEnabled();
+                    if (fadeOn) await resumeAudioContextIfNeeded();
+                    else setEnvelopeLevelImmediate(1);
                     if (mySession !== state.playSessionId) return;
 
                     if (state.loadedPreviewUrl !== url) {
@@ -11558,7 +11592,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     dom.audio.playbackRate = rate;
                     state.playbackMode = isReveal ? 'full' : 'clip';
 
-                    setEnvelopeLevelImmediate(0);
+                    setEnvelopeLevelImmediate(fadeOn ? 0 : 1);
                     const prePlayTime = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : startAt;
                     await dom.audio.play();
                     if (mySession !== state.playSessionId) { dom.audio.pause(); return; }
@@ -11572,14 +11606,15 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     if (btn) btn.textContent = isReveal ? '⏸ หยุดฟัง' : `⏸ กำลังเล่น (${stage.label})`;
 
                     if (!isReveal) {
-                        scheduleClipFadeEnvelope(wallDurationSec);
+                        if (fadeOn) scheduleClipFadeEnvelope(wallDurationSec);
+                        else setEnvelopeLevelImmediate(1);
                         const actualStart = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : startAt;
                         const wallStart = performance.now();
                         const tick = () => {
                             if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
                             const wallElapsedSec = (performance.now() - wallStart) / 1000;
                             const audioElapsed = Math.max(0, (dom.audio.currentTime || 0) - actualStart);
-                            if (!audioEnv.useWebAudio) {
+                            if (fadeOn && !audioEnv.useWebAudio) {
                                 try { dom.audio.volume = computeClipEnvelopeGain(wallElapsedSec, wallDurationSec); } catch (_) { }
                             }
                             if (audioElapsed >= allowedSec - 0.004 || wallElapsedSec >= wallDurationSec + 0.04 || dom.audio.ended) {
@@ -11594,7 +11629,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         }, Math.round(wallDurationSec * 1000) + 50);
                     } else {
                         const fullDur = Number.isFinite(dom.audio.duration) && dom.audio.duration > 0 ? dom.audio.duration : 30;
-                        scheduleFullFadeIn(false, Math.max(0, fullDur - (dom.audio.currentTime || 0)));
+                        if (fadeOn) scheduleFullFadeIn(false, Math.max(0, fullDur - (dom.audio.currentTime || 0)));
+                        else setEnvelopeLevelImmediate(1);
                         dom.audio.addEventListener('ended', () => {
                             if (mySession === state.playSessionId) stopPartyPlayerLocalAudio();
                         }, { once: true });
@@ -12695,6 +12731,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     enableItems: savedRulesObj.enableItems !== false,
                     enableSpecial: savedRulesObj.enableSpecial !== false,
                     enableStreak: savedRulesObj.enableStreak !== false,
+                    enableAudioFade: savedRulesObj.enableAudioFade !== false,
                     autoAdvanceWrong: savedRulesObj.autoAdvanceWrong !== false
                 };
                 syncRulesUI();
