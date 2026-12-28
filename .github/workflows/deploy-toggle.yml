@@ -59,9 +59,10 @@ jobs:
 
       - name: Prepare GitHub Pages site artifact
         run: |
-          mkdir -p _site
+          mkdir -p _site/log
           touch _site/.nojekyll
           cp status.json _site/status.json
+          if [ -f log/index.html ]; then cp log/index.html _site/log/index.html; fi
           node -e '
             const fs = require("fs");
             let status = { enabled: true, message: "เจ้าของเกมปิดให้บริการชั่วคราว ไว้กลับมาเล่นกันใหม่นะ!" };

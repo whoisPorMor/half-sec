@@ -8174,21 +8174,11 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 renderSoloItemsUI();
                 state.currentClipStart = state.difficulty === 'hard' ? +(3 + Math.random() * 10.5).toFixed(2) : 0;
 
+                dom.audio.loop = false;
                 dom.audio.pause();
                 dom.audio.src = track.previewUrl;
                 dom.audio.load();
                 state.loadedPreviewUrl = track.previewUrl;
-
-                dom.audio.addEventListener('loadedmetadata', () => {
-                    if (state.loadedPreviewUrl !== track.previewUrl) return;
-                    const dur = Number.isFinite(dom.audio.duration) ? dom.audio.duration : 30;
-                    if (state.difficulty === 'hard') {
-                        const maxStart = Math.max(2.0, dur - MAX_DURATION - 0.6);
-                        if (state.currentClipStart > maxStart) {
-                            state.currentClipStart = +(Math.min(maxStart, 2 + Math.random() * Math.max(0.5, maxStart - 2))).toFixed(2);
-                        }
-                    }
-                }, { once: true });
 
                 dom.gameRevealCard.style.display = 'none';
                 dom.gameGuessCard.style.display = 'block';
@@ -8447,13 +8437,28 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         audioEnv.smoothStopTimer = null;
                         if (myStopSession !== state.playSessionId) return;
                         try { dom.audio.pause(); } catch (_) { }
-                        setEnvelopeLevelImmediate(1);
-                    }, Math.round(AUDIO_MANUAL_FADE_SEC * 1000) + 10);
+                        if (!audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
+                    }, Math.round(AUDIO_MANUAL_FADE_SEC * 1000) + 15);
                 } else {
                     setEnvelopeLevelImmediate(0);
                     try { dom.audio.pause(); } catch (_) { }
-                    setEnvelopeLevelImmediate(1);
+                    if (!audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
                 }
+            }
+
+            function waitForAudioPlaybackStart(audio, startTime, sessionId) {
+                return new Promise((resolve) => {
+                    if (sessionId !== state.playSessionId) return resolve(false);
+                    const t0 = performance.now();
+                    const check = () => {
+                        if (sessionId !== state.playSessionId || audio.paused) return resolve(false);
+                        const moved = Number.isFinite(audio.currentTime) && (audio.currentTime - startTime) > 0.005;
+                        const elapsedMs = performance.now() - t0;
+                        if (moved || elapsedMs >= 140) return resolve(true);
+                        requestAnimationFrame(check);
+                    };
+                    requestAnimationFrame(check);
+                });
             }
 
             function seekAudioAccurately(audio, targetTime, sessionId) {
@@ -8518,32 +8523,44 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const stillValid = await seekAudioAccurately(dom.audio, clipStart, mySession);
                     if (!stillValid || mySession !== state.playSessionId) return;
 
+                    const mediaDur = Number.isFinite(dom.audio.duration) && dom.audio.duration > 0 ? dom.audio.duration : 30;
+                    if (state.difficulty === 'hard') {
+                        const maxStart = Math.max(2.0, mediaDur - MAX_DURATION - 0.6);
+                        if (state.currentClipStart > maxStart) {
+                            state.currentClipStart = +(Math.min(maxStart, 2 + Math.random() * Math.max(0.5, maxStart - 2))).toFixed(2);
+                            const ok2 = await seekAudioAccurately(dom.audio, state.currentClipStart, mySession);
+                            if (!ok2 || mySession !== state.playSessionId) return;
+                        }
+                    }
+
                     const rate = (track && track.specialType === 'speed') ? 1.35 : 1;
                     const wallDurationSec = allowedSec / rate;
+                    dom.audio.loop = false;
                     dom.audio.playbackRate = rate;
                     state.playbackMode = 'clip';
 
-                    // Start silently at gain 0 so there is zero initial pop before fade-in
                     setEnvelopeLevelImmediate(0);
+                    const prePlayTime = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : state.currentClipStart;
                     await dom.audio.play();
-                    if (mySession !== state.playSessionId) { dom.audio.pause(); setEnvelopeLevelImmediate(1); return; }
+                    if (mySession !== state.playSessionId) { dom.audio.pause(); return; }
 
-                    // Schedule exact 50ms fade-in + 150ms fade-out ending at gain 0 at wallDurationSec
+                    const startedOk = await waitForAudioPlaybackStart(dom.audio, prePlayTime, mySession);
+                    if (!startedOk || mySession !== state.playSessionId) { dom.audio.pause(); return; }
+
                     scheduleClipFadeEnvelope(wallDurationSec);
 
                     state.isAudioPlaying = true;
                     setPlayIcon(true);
                     dom.playBtnCaption.textContent = STAGES[state.currentStage].label;
 
-                    const actualStart = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : clipStart;
-                    const targetEnd = actualStart + allowedSec;
+                    const actualStart = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : state.currentClipStart;
                     const wallStart = performance.now();
 
                     const finishClipCleanly = () => {
                         if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
                         setEnvelopeLevelImmediate(0);
                         try { dom.audio.pause(); } catch (_) { }
-                        setEnvelopeLevelImmediate(1);
+                        if (!audioEnv.useWebAudio) setEnvelopeLevelImmediate(1);
                         state.isAudioPlaying = false;
                         state.playbackMode = 'idle';
                         if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
@@ -8563,7 +8580,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                             try { dom.audio.volume = computeClipEnvelopeGain(wallElapsedSec, wallDurationSec); } catch (_) { }
                         }
 
-                        if (wallElapsedSec >= wallDurationSec || dom.audio.currentTime >= targetEnd - 0.004 || dom.audio.ended) {
+                        if (audioElapsed >= allowedSec - 0.004 || wallElapsedSec >= wallDurationSec + 0.04 || dom.audio.ended) {
                             finishClipCleanly();
                             return;
                         }
@@ -8574,7 +8591,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
 
                     state.stopTimeoutId = setTimeout(() => {
                         finishClipCleanly();
-                    }, Math.round(wallDurationSec * 1000) + 25);
+                    }, Math.round(wallDurationSec * 1000) + 50);
                 } catch (_) {
                     if (mySession !== state.playSessionId) return;
                     stopAudio();
@@ -8953,8 +8970,8 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         status: (winner || solvedCount > 0) ? 'won' : 'skipped',
                         clipStart: state.currentClipStart
                     });
-                    partyHostPost({ action: 'reveal' });
                     enterRevealPhase('party', winner ? winner.points : solvedCount, winner ? winner.stageIndex : state.currentStage);
+                    partyHostPost({ action: 'reveal' });
                     return;
                 }
                 state.streak = 0;
@@ -9060,6 +9077,33 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 return 'ลองฟังเพลย์ลิสต์เพิ่มอีกนิดนะ!';
             }
 
+            const GAME_LOGS_STORAGE_KEY = 'halfsec_game_logs_v1';
+
+            function recordGameLog(entry) {
+                if (!entry) return;
+                try {
+                    let logs = [];
+                    const raw = localStorage.getItem(GAME_LOGS_STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) logs = parsed;
+                    }
+                    if (entry.id && logs.some((x) => x && x.id === entry.id)) return;
+                    logs.unshift(entry);
+                    if (logs.length > 300) logs = logs.slice(0, 300);
+                    localStorage.setItem(GAME_LOGS_STORAGE_KEY, JSON.stringify(logs));
+                } catch (_) { }
+                if (location.protocol !== 'file:' && state.party.transport === 'lan') {
+                    try {
+                        fetch('/api/logs', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(entry)
+                        }).catch(() => { });
+                    } catch (_) { }
+                }
+            }
+
             function showSummaryScreen() {
                 stopAudio();
                 showScreen('summary');
@@ -9084,6 +9128,34 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     dom.partyHostSummaryBoard.style.display = 'block';
                     dom.partyCloseSummaryBtn.style.display = 'inline-flex';
                     renderPartyLeaderboardInto(dom.partyHostSummaryList, board, null, false);
+
+                    recordGameLog({
+                        id: `host_${state.party.roomCode}_${Date.now()}`,
+                        ts: Date.now(),
+                        mode: 'party',
+                        roomCode: state.party.roomCode,
+                        scoringMode: state.party.scoringMode,
+                        potMode: state.party.potMode,
+                        choiceMode: Boolean(state.rules.choiceMode),
+                        artistName: state.selectedArtist ? state.selectedArtist.artistName : '-',
+                        difficulty: DIFFICULTY_META[state.difficulty] ? DIFFICULTY_META[state.difficulty].label : state.difficulty,
+                        totalQuestions: roundTotal,
+                        maxScore,
+                        players: board.map((p) => ({
+                            name: p.name,
+                            score: p.score || 0,
+                            coins: p.coins,
+                            correctCount: p.correctCount || 0,
+                            maxStreak: p.maxStreak || 0
+                        })),
+                        tracks: state.results.map((r) => ({
+                            title: r.track ? r.track.displayTitle : '-',
+                            artist: r.track ? r.track.artistName : '',
+                            status: r.status,
+                            winnerName: r.winnerName || '',
+                            score: r.score || 0
+                        }))
+                    });
                 } else {
                     const correctCount = state.results.filter((r) => r.status === 'won').length;
                     const streakPart = state.maxStreak >= 2 ? ` • 🔥 สตรีคสูงสุด x${state.maxStreak}` : '';
@@ -9092,6 +9164,34 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     dom.summarySub.textContent = `${state.selectedArtist.artistName} • ระดับ${DIFFICULTY_META[state.difficulty].label} • ตอบถูก ${correctCount}/${roundTotal} เพลง${streakPart}`;
                     dom.partyHostSummaryBoard.style.display = 'none';
                     dom.partyCloseSummaryBtn.style.display = 'none';
+
+                    let savedPlayerName = '';
+                    try { savedPlayerName = localStorage.getItem('guessSong_partyName') || ''; } catch (_) { }
+                    recordGameLog({
+                        id: `solo_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                        ts: Date.now(),
+                        mode: 'solo',
+                        roomCode: '',
+                        scoringMode: 'solo',
+                        potMode: 'off',
+                        choiceMode: Boolean(state.rules.choiceMode),
+                        artistName: state.selectedArtist ? state.selectedArtist.artistName : '-',
+                        difficulty: DIFFICULTY_META[state.difficulty] ? DIFFICULTY_META[state.difficulty].label : state.difficulty,
+                        totalQuestions: roundTotal,
+                        maxScore,
+                        players: [{
+                            name: savedPlayerName || 'ผู้เล่นเดี่ยว',
+                            score: state.totalScore,
+                            correctCount,
+                            maxStreak: state.maxStreak || 0
+                        }],
+                        tracks: state.results.map((r) => ({
+                            title: r.track ? r.track.displayTitle : '-',
+                            artist: r.track ? r.track.artistName : '',
+                            status: r.status,
+                            score: r.score || 0
+                        }))
+                    });
                 }
                 dom.copyFeedback.textContent = '';
 
@@ -9595,15 +9695,15 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                 const roundTotal = getRoundTotal();
                 if (state.currentIndex < roundTotal - 1) {
                     const nextIdx = state.currentIndex + 1;
+                    loadQuestion(nextIdx);
                     if (state.party.role === 'host') {
                         partyHostPost({ action: 'nextQuestion', index: nextIdx });
                     }
-                    loadQuestion(nextIdx);
                 } else {
+                    showSummaryScreen();
                     if (state.party.role === 'host') {
                         partyHostPost({ action: 'summary' });
                     }
-                    showSummaryScreen();
                 }
             });
 
@@ -10616,14 +10716,14 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                             loadQuestion(msg.nextIndex);
                         }
                     }
-                } else if (state.screen === 'game' && state.phase === 'guess') {
+                } else if ((msg.command === 'replay' || msg.command === 'toggle') && state.screen === 'game' && state.phase === 'guess') {
                     playCurrentClip({ isAutoPlay: true });
                     if (dom.partyHostGuessHint && msg.byName) {
                         dom.partyHostGuessHint.textContent = `🔊 ${msg.byName} กดเล่นเพลงซ้ำ`;
                     }
-                } else if (state.screen === 'game' && state.phase === 'reveal') {
+                } else if ((msg.command === 'replay' || msg.command === 'toggle') && state.screen === 'game' && state.phase === 'reveal') {
                     if (msg.command === 'toggle' && state.isAudioPlaying && state.playbackMode === 'full') {
-                        stopAudio();
+                        stopAudio({ smooth: true });
                     } else {
                         startRevealAudio(false);
                     }
@@ -11454,12 +11554,19 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     if (!ok || mySession !== state.playSessionId) return;
                     const rate = (!isReveal && snap.currentPlaybackRate) ? Number(snap.currentPlaybackRate) : 1;
                     const wallDurationSec = allowedSec / rate;
+                    dom.audio.loop = false;
                     dom.audio.playbackRate = rate;
                     state.playbackMode = isReveal ? 'full' : 'clip';
 
                     setEnvelopeLevelImmediate(0);
+                    const prePlayTime = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : startAt;
                     await dom.audio.play();
-                    if (mySession !== state.playSessionId) { dom.audio.pause(); setEnvelopeLevelImmediate(1); return; }
+                    if (mySession !== state.playSessionId) { dom.audio.pause(); return; }
+
+                    if (!isReveal) {
+                        const startedOk = await waitForAudioPlaybackStart(dom.audio, prePlayTime, mySession);
+                        if (!startedOk || mySession !== state.playSessionId) { dom.audio.pause(); return; }
+                    }
 
                     state.isAudioPlaying = true;
                     if (btn) btn.textContent = isReveal ? '⏸ หยุดฟัง' : `⏸ กำลังเล่น (${stage.label})`;
@@ -11467,15 +11574,15 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     if (!isReveal) {
                         scheduleClipFadeEnvelope(wallDurationSec);
                         const actualStart = Number.isFinite(dom.audio.currentTime) ? dom.audio.currentTime : startAt;
-                        const targetEnd = actualStart + allowedSec;
                         const wallStart = performance.now();
                         const tick = () => {
                             if (mySession !== state.playSessionId || state.playbackMode !== 'clip') return;
                             const wallElapsedSec = (performance.now() - wallStart) / 1000;
+                            const audioElapsed = Math.max(0, (dom.audio.currentTime || 0) - actualStart);
                             if (!audioEnv.useWebAudio) {
                                 try { dom.audio.volume = computeClipEnvelopeGain(wallElapsedSec, wallDurationSec); } catch (_) { }
                             }
-                            if (wallElapsedSec >= wallDurationSec || (dom.audio.currentTime || 0) >= targetEnd - 0.004 || dom.audio.ended) {
+                            if (audioElapsed >= allowedSec - 0.004 || wallElapsedSec >= wallDurationSec + 0.04 || dom.audio.ended) {
                                 stopPartyPlayerLocalAudio();
                                 return;
                             }
@@ -11484,7 +11591,7 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                         state.rafId = requestAnimationFrame(tick);
                         state.stopTimeoutId = setTimeout(() => {
                             if (mySession === state.playSessionId) stopPartyPlayerLocalAudio();
-                        }, Math.round(wallDurationSec * 1000) + 25);
+                        }, Math.round(wallDurationSec * 1000) + 50);
                     } else {
                         const fullDur = Number.isFinite(dom.audio.duration) && dom.audio.duration > 0 ? dom.audio.duration : 30;
                         scheduleFullFadeIn(false, Math.max(0, fullDur - (dom.audio.currentTime || 0)));
@@ -12131,6 +12238,35 @@ https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
                     const streakTxt = (me.maxStreak || 0) >= 2 ? ` • 🔥 สตรีคสูงสุด x${me.maxStreak}` : '';
                     dom.ppSummarySub.textContent = `${snap.artistName || ''} • ตอบถูก ${me.correctCount || 0}/${totalQ} เพลง${streakTxt}`;
                     renderPartyLeaderboardInto(dom.ppSummaryBoard, board, state.party.playerId, false);
+
+                    if (!prevSnap || prevSnap.status !== 'summary') {
+                        recordGameLog({
+                            id: `player_${snap.code}_${snap.currentIndex}_${totalQ}_${me.score}`,
+                            ts: Date.now(),
+                            mode: 'party',
+                            roomCode: snap.code || '',
+                            scoringMode: snap.scoringMode || 'first',
+                            potMode: snap.potMode || 'off',
+                            choiceMode: Boolean(snap.rules && snap.rules.choiceMode),
+                            artistName: snap.artistName || '-',
+                            difficulty: (DIFFICULTY_META[snap.difficulty] && DIFFICULTY_META[snap.difficulty].label) || snap.difficulty || '-',
+                            totalQuestions: totalQ,
+                            maxScore: maxPts,
+                            players: board.map((p) => ({
+                                name: p.name,
+                                score: p.score || 0,
+                                coins: p.coins,
+                                correctCount: p.correctCount || 0,
+                                maxStreak: p.maxStreak || 0
+                            })),
+                            tracks: Array.isArray(snap.summaryTracks) ? snap.summaryTracks.map((t) => ({
+                                title: t.displayTitle,
+                                artist: t.artistName || '',
+                                status: 'won',
+                                score: 0
+                            })) : []
+                        });
+                    }
                 }
             }
 

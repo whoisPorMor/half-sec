@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Half Sec — Log</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23cf3324'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23fbf2d9' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fbf2d9'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #121218;
+            --surface: #1b1b24;
+            --surface-2: #242433;
+            --text: #f6f4ef;
+            --muted: #9e9aa8;
+            --accent: #ef4444;
+            --accent-soft: rgba(239, 68, 68, 0.16);
+            --border: rgba(255, 255, 255, 0.1);
+            --success: #34d399;
+            --warning: #fbbf24;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            min-height: 100dvh;
+            font-family: 'Kanit', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, rgba(239, 68, 68, 0.14), transparent 50%),
+                        radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.12), transparent 55%),
+                        var(--bg);
+            color: var(--text);
+        }
+
+        /* PIN Lock Screen */
+        .lock-wrap {
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .lock-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            padding: 32px 24px 26px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .lock-card.shake {
+            animation: shake 0.36s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            45% { transform: translateX(8px); }
+            70% { transform: translateX(-5px); }
+            85% { transform: translateX(5px); }
+        }
+
+        .lock-icon { font-size: 2.5rem; margin-bottom: 8px; }
+        .lock-title { margin: 0 0 4px; font-size: 1.4rem; font-weight: 700; }
+        .lock-sub { margin: 0 0 20px; color: var(--muted); font-size: 0.88rem; }
+
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .pin-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid var(--muted);
+            background: transparent;
+            transition: all 0.14s ease;
+        }
+
+        .pin-dot.filled {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: scale(1.12);
+        }
+
+        .pin-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.35em;
+            outline: none;
+            margin-bottom: 12px;
+        }
+
+        .pin-input:focus {
+            border-color: var(--accent);
+        }
+
+        .pin-error {
+            min-height: 20px;
+            font-size: 0.84rem;
+            color: #fb7185;
+            margin-bottom: 10px;
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .num-btn {
+            padding: 13px 0;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.12s, transform 0.1s;
+            touch-action: manipulation;
+        }
+
+        .num-btn:hover { background: #2e2e42; }
+        .num-btn:active { transform: scale(0.95); }
+        .num-btn.action { font-size: 0.92rem; color: var(--muted); }
+        .num-btn.ok { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        /* Dashboard */
+        .dash {
+            display: none;
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+        }
+
+        .dash-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .dash-title { margin: 0; font-size: 1.65rem; display: flex; align-items: center; gap: 10px; }
+        .dash-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.14s, border-color 0.14s;
+        }
+
+        .btn:hover { background: #2e2e42; border-color: rgba(255, 255, 255, 0.22); }
+        .btn-danger { color: #fb7185; border-color: rgba(251, 113, 133, 0.28); }
+        .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+
+        .stat-label { font-size: 0.78rem; color: var(--muted); }
+        .stat-val { font-size: 1.45rem; font-weight: 700; margin-top: 2px; word-break: break-word; }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .search-input:focus { border-color: var(--accent); }
+
+        .filter-pill {
+            padding: 9px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filter-pill.active {
+            background: var(--accent-soft);
+            color: #ff8585;
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+
+        .logs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .log-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px 18px;
+        }
+
+        .log-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .log-artist { font-size: 1.08rem; font-weight: 700; }
+        .log-time { font-size: 0.78rem; color: var(--muted); }
+
+        .log-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .tag.party { color: #93c5fd; background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.28); }
+        .tag.solo { color: #c4b5fd; background: rgba(139, 92, 246, 0.14); border-color: rgba(139, 92, 246, 0.28); }
+
+        .players-table {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .player-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 11px;
+            background: var(--surface-2);
+            font-size: 0.9rem;
+        }
+
+        .player-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .player-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .player-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .player-score { font-weight: 700; color: var(--success); }
+        .player-meta { font-size: 0.78rem; color: var(--muted); }
+
+        .tracks-details {
+            margin-top: 10px;
+            border-top: 1px solid var(--border);
+            padding-top: 8px;
+        }
+
+        .tracks-details summary {
+            cursor: pointer;
+            font-size: 0.82rem;
+            color: var(--muted);
+            user-select: none;
+        }
+
+        .tracks-mini-list {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.82rem;
+        }
+
+        .track-mini-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .empty-box {
+            text-align: center;
+            padding: 42px 20px;
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 18px;
+            color: var(--muted);
+        }
+
+        .note-bar {
+            margin-top: 18px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .pin-input { font-size: 16px; }
+            .search-input { font-size: 16px; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- PIN Lock Screen -->
+    <section id="lock-screen" class="lock-wrap">
+        <div id="lock-card" class="lock-card">
+            <div class="lock-icon">🔒</div>
+            <h1 class="lock-title">Half Sec Logs</h1>
+            <p class="lock-sub">กรุณาใส่รหัสผ่าน 4 หลักเพื่อเข้าดูบันทึกการเล่น</p>
+
+            <div class="pin-dots" id="pin-dots" aria-hidden="true">
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+            </div>
+
+            <input type="password" id="pin-input" class="pin-input" inputmode="numeric" maxlength="4"
+                placeholder="••••" autocomplete="off" autofocus>
+            <div id="pin-error" class="pin-error"></div>
+
+            <div class="numpad" id="numpad">
+                <button type="button" class="num-btn" data-num="1">1</button>
+                <button type="button" class="num-btn" data-num="2">2</button>
+                <button type="button" class="num-btn" data-num="3">3</button>
+                <button type="button" class="num-btn" data-num="4">4</button>
+                <button type="button" class="num-btn" data-num="5">5</button>
+                <button type="button" class="num-btn" data-num="6">6</button>
+                <button type="button" class="num-btn" data-num="7">7</button>
+                <button type="button" class="num-btn" data-num="8">8</button>
+                <button type="button" class="num-btn" data-num="9">9</button>
+                <button type="button" class="num-btn action" data-act="clear">ล้าง</button>
+                <button type="button" class="num-btn" data-num="0">0</button>
+                <button type="button" class="num-btn action" data-act="back">⌫</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Unlocked Logs Dashboard -->
+    <main id="dashboard" class="dash">
+        <header class="dash-header">
+            <h1 class="dash-title">📊 Half Sec — บันทึกการเล่น</h1>
+            <div class="dash-actions">
+                <button type="button" id="refresh-btn" class="btn">🔄 รีเฟรช</button>
+                <button type="button" id="export-csv-btn" class="btn">📄 Export CSV</button>
+                <button type="button" id="export-json-btn" class="btn">📥 Export JSON</button>
+                <button type="button" id="clear-logs-btn" class="btn btn-danger">🗑️ ล้าง Log</button>
+                <button type="button" id="lock-btn" class="btn btn-accent">🔒 ล็อก</button>
+            </div>
+        </header>
+
+        <section class="stats-grid" id="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">จำนวนรอบทั้งหมด</div>
+                <div class="stat-val" id="stat-rounds">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">ผู้เล่นที่เข้าร่วม (ครั้ง)</div>
+                <div class="stat-val" id="stat-players">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">คะแนนสูงสุด</div>
+                <div class="stat-val" id="stat-best">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">ศิลปิน/หมวดยอดฮิต</div>
+                <div class="stat-val" id="stat-top-artist" style="font-size:1.05rem;">-</div>
+            </div>
+        </section>
+
+        <div class="filter-bar">
+            <input type="text" id="search-input" class="search-input" placeholder="ค้นหาชื่อผู้เล่น, ศิลปิน, หมวดเพลง หรือเลขห้อง...">
+            <button type="button" class="filter-pill active" data-filter="all">ทั้งหมด</button>
+            <button type="button" class="filter-pill" data-filter="party">🎉 ปาร์ตี้</button>
+            <button type="button" class="filter-pill" data-filter="solo">🎧 เล่นเดี่ยว</button>
+        </div>
+
+        <div id="logs-list" class="logs-list"></div>
+
+        <div class="note-bar">
+            💡 บันทึกทุกเกมที่เล่นหรือเปิดห้องปาร์ตี้บนเบราว์เซอร์นี้ (รวมรายชื่อเพื่อนและคะแนนทุกคนในห้องปาร์ตี้) อัตโนมัติ • หน้านี้ซ่อนไว้เฉพาะทาง <code>/log</code> และไม่แสดงบนหน้าหลักของเกม
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const STORAGE_KEY = 'halfsec_game_logs_v1';
+            const SESSION_KEY = 'halfsec_log_unlocked_v1';
+            const EXPECTED_HASH = 'bc49dea014bf83f8';
+
+            function pinHash(s) {
+                let h1 = 2166136261 >>> 0, h2 = 5381 >>> 0;
+                const str = 'hs_pin_v1:' + String(s || '');
+                for (let i = 0; i < str.length; i++) {
+                    const c = str.charCodeAt(i);
+                    h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+                    h2 = (((h2 << 5) + h2) ^ c) >>> 0;
+                }
+                return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+            }
+
+            const lockScreen = document.getElementById('lock-screen');
+            const lockCard = document.getElementById('lock-card');
+            const pinInput = document.getElementById('pin-input');
+            const pinDots = document.querySelectorAll('#pin-dots .pin-dot');
+            const pinError = document.getElementById('pin-error');
+            const dashboard = document.getElementById('dashboard');
+            const logsList = document.getElementById('logs-list');
+            const searchInput = document.getElementById('search-input');
+
+            let allLogs = [];
+            let currentFilter = 'all';
+
+            function escapeHtml(s) {
+                return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            function updateDots(val) {
+                pinDots.forEach((d, i) => d.classList.toggle('filled', i < val.length));
+            }
+
+            function checkPin(val) {
+                const clean = String(val || '').replace(/\D/g, '').slice(0, 4);
+                pinInput.value = clean;
+                updateDots(clean);
+                if (clean.length < 4) {
+                    pinError.textContent = '';
+                    return;
+                }
+                if (pinHash(clean) === EXPECTED_HASH) {
+                    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (_) { }
+                    unlockDashboard();
+                } else {
+                    pinError.textContent = 'รหัสผ่านไม่ถูกต้อง';
+                    lockCard.classList.remove('shake');
+                    void lockCard.offsetWidth;
+                    lockCard.classList.add('shake');
+                    setTimeout(() => {
+                        pinInput.value = '';
+                        updateDots('');
+                    }, 340);
+                }
+            }
+
+            function lockDashboard() {
+                try { sessionStorage.removeItem(SESSION_KEY); } catch (_) { }
+                dashboard.style.display = 'none';
+                lockScreen.style.display = 'flex';
+                pinInput.value = '';
+                pinError.textContent = '';
+                updateDots('');
+                pinInput.focus();
+            }
+
+            async function unlockDashboard() {
+                lockScreen.style.display = 'none';
+                dashboard.style.display = 'block';
+                await loadLogs();
+            }
+
+            async function loadLogs() {
+                const byId = new Map();
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const arr = JSON.parse(raw);
+                        if (Array.isArray(arr)) arr.forEach((x) => { if (x && x.id) byId.set(x.id, x); });
+                    }
+                } catch (_) { }
+
+                // Also fetch from local LAN server.js if available
+                if (location.protocol !== 'file:') {
+                    try {
+                        const res = await fetch('/api/logs', { cache: 'no-store' });
+                        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+                            const data = await res.json();
+                            if (data && Array.isArray(data.logs)) {
+                                data.logs.forEach((x) => { if (x && x.id && !byId.has(x.id)) byId.set(x.id, x); });
+                            }
+                        }
+                    } catch (_) { }
+                }
+
+                allLogs = Array.from(byId.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                renderStats();
+                renderLogs();
+            }
+
+            function renderStats() {
+                document.getElementById('stat-rounds').textContent = allLogs.length.toLocaleString();
+                let playerTotal = 0;
+                let bestScore = 0;
+                const artistCounts = new Map();
+                for (const log of allLogs) {
+                    const ps = Array.isArray(log.players) ? log.players : [];
+                    playerTotal += ps.length;
+                    for (const p of ps) {
+                        if ((p.score || 0) > bestScore) bestScore = p.score || 0;
+                    }
+                    const a = (log.artistName || '').trim();
+                    if (a) artistCounts.set(a, (artistCounts.get(a) || 0) + 1);
+                }
+                document.getElementById('stat-players').textContent = playerTotal.toLocaleString();
+                document.getElementById('stat-best').textContent = bestScore.toLocaleString();
+                let topArtist = '-', topCnt = 0;
+                for (const [name, cnt] of artistCounts.entries()) {
+                    if (cnt > topCnt) { topCnt = cnt; topArtist = name; }
+                }
+                document.getElementById('stat-top-artist').textContent = topArtist;
+            }
+
+            function formatTime(ts) {
+                if (!ts) return '-';
+                try {
+                    return new Date(ts).toLocaleString('th-TH', {
+                        year: 'numeric', month: 'short', day: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    });
+                } catch (_) {
+                    return new Date(ts).toISOString();
+                }
+            }
+
+            function scoringLabel(log) {
+                if (log.mode !== 'party') return '🎧 เล่นเดี่ยว';
+                if (log.scoringMode === 'coins') return log.potMode && log.potMode !== 'off' ? '🎰 แจ็คพอตกลาง' : '🪙 เหรียญเดิมพัน';
+                if (log.scoringMode === 'first') return '⚡ ชิงตอบคนแรก';
+                return '👥 ถูกได้ทุกคน';
+            }
+
+            function renderLogs() {
+                const q = (searchInput.value || '').trim().toLowerCase();
+                const filtered = allLogs.filter((log) => {
+                    if (currentFilter !== 'all' && log.mode !== currentFilter) return false;
+                    if (!q) return true;
+                    const hay = [
+                        log.artistName,
+                        log.roomCode,
+                        log.difficulty,
+                        ...(log.players || []).map((p) => p.name)
+                    ].join(' ').toLowerCase();
+                    return hay.includes(q);
+                });
+
+                if (filtered.length === 0) {
+                    logsList.innerHTML = `<div class="empty-box">${allLogs.length === 0 ? 'ยังไม่มีประวัติการเล่น — เมื่อเล่นจบรอบ ระบบจะบันทึกข้อมูลมาที่นี่อัตโนมัติ' : 'ไม่พบข้อมูลที่ตรงกับคำค้นหา'}</div>`;
+                    return;
+                }
+
+                const medals = ['🥇', '🥈', '🥉'];
+                logsList.innerHTML = filtered.map((log) => {
+                    const isCoins = log.scoringMode === 'coins';
+                    const unit = isCoins ? '🪙' : 'คะแนน';
+                    const playersHtml = (log.players || []).map((p, idx) => `
+                        <div class="player-row">
+                            <div class="player-left">
+                                <span>${medals[idx] || (idx + 1 + '.')}</span>
+                                <span class="player-name">${escapeHtml(p.name)}</span>
+                            </div>
+                            <div class="player-right">
+                                <span class="player-meta">ถูก ${p.correctCount || 0}/${log.totalQuestions || 10}${p.maxStreak >= 2 ? ` • 🔥x${p.maxStreak}` : ''}</span>
+                                <span class="player-score">${(p.score || 0).toLocaleString()} ${unit}</span>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    const tracksHtml = Array.isArray(log.tracks) && log.tracks.length > 0 ? `
+                        <details class="tracks-details">
+                            <summary>🎵 ดูรายชื่อเพลงในรอบนี้ (${log.tracks.length} เพลง)</summary>
+                            <div class="tracks-mini-list">
+                                ${log.tracks.map((t, i) => `
+                                    <div class="track-mini-row">
+                                        <span>${i + 1}. ${escapeHtml(t.title)}${t.artist ? ` <span style="color:var(--muted);">— ${escapeHtml(t.artist)}</span>` : ''}</span>
+                                        <span style="color:${t.status === 'won' ? 'var(--success)' : 'var(--muted)'};">${t.winnerName ? escapeHtml(t.winnerName) + ' ' : ''}${t.status === 'won' ? '+' + (t.score || 0) : 'ไม่ถูก'}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </details>
+                    ` : '';
+
+                    return `
+                        <article class="log-card">
+                            <div class="log-top">
+                                <div class="log-artist">${escapeHtml(log.artistName || '-')}</div>
+                                <div class="log-time">${escapeHtml(formatTime(log.ts))}</div>
+                            </div>
+                            <div class="log-tags">
+                                <span class="tag ${log.mode === 'party' ? 'party' : 'solo'}">${log.mode === 'party' ? `🎉 ปาร์ตี้${log.roomCode ? ' #' + escapeHtml(log.roomCode) : ''}` : '🎧 เล่นเดี่ยว'}</span>
+                                <span class="tag">${scoringLabel(log)}</span>
+                                <span class="tag">ระดับ${escapeHtml(log.difficulty || '-')}</span>
+                                <span class="tag">${log.totalQuestions || 10} ข้อ</span>
+                                ${log.choiceMode ? '<span class="tag">🎲 4 ช้อยส์</span>' : ''}
+                            </div>
+                            <div class="players-table">${playersHtml || '<div class="player-row">ไม่มีข้อมูลผู้เล่น</div>'}</div>
+                            ${tracksHtml}
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            function downloadFile(filename, content, mime) {
+                const blob = new Blob([content], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            // Events
+            pinInput.addEventListener('input', () => checkPin(pinInput.value));
+            document.getElementById('numpad').addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                const num = btn.getAttribute('data-num');
+                const act = btn.getAttribute('data-act');
+                if (num !== null) checkPin(pinInput.value + num);
+                else if (act === 'clear') checkPin('');
+                else if (act === 'back') checkPin(pinInput.value.slice(0, -1));
+            });
+
+            searchInput.addEventListener('input', renderLogs);
+            document.querySelectorAll('[data-filter]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    currentFilter = btn.getAttribute('data-filter');
+                    document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+                    renderLogs();
+                });
+            });
+
+            document.getElementById('refresh-btn').addEventListener('click', loadLogs);
+            document.getElementById('lock-btn').addEventListener('click', lockDashboard);
+
+            document.getElementById('export-json-btn').addEventListener('click', () => {
+                downloadFile(`halfsec-logs-${Date.now()}.json`, JSON.stringify(allLogs, null, 2), 'application/json');
+            });
+
+            document.getElementById('export-csv-btn').addEventListener('click', () => {
+                const rows = [['Time', 'Mode', 'Room', 'Artist/Playlist', 'Difficulty', 'Questions', 'Player', 'Score', 'Correct', 'MaxStreak']];
+                for (const l of allLogs) {
+                    for (const p of (l.players || [])) {
+                        rows.push([
+                            formatTime(l.ts),
+                            l.mode,
+                            l.roomCode || '',
+                            l.artistName || '',
+                            l.difficulty || '',
+                            l.totalQuestions || 0,
+                            p.name || '',
+                            p.score || 0,
+                            p.correctCount || 0,
+                            p.maxStreak || 0
+                        ].map((v) => `"${String(v).replace(/"/g, '""')}"`));
+                    }
+                }
+                downloadFile(`halfsec-logs-${Date.now()}.csv`, '\uFEFF' + rows.map((r) => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
+            });
+
+            document.getElementById('clear-logs-btn').addEventListener('click', async () => {
+                if (!confirm('ต้องการล้างประวัติการเล่นทั้งหมดใช่ไหม?')) return;
+                try { localStorage.removeItem(STORAGE_KEY); } catch (_) { }
+                if (location.protocol !== 'file:') {
+                    try { await fetch('/api/logs', { method: 'DELETE' }); } catch (_) { }
+                }
+                await loadLogs();
+            });
+
+            // Restore session if unlocked in this tab
+            try {
+                if (sessionStorage.getItem(SESSION_KEY) === '1') unlockDashboard();
+            } catch (_) { }
+        })();
+    </script>
+</body>
+
+</html>
